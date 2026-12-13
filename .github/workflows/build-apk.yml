@@ -43,14 +43,30 @@ jobs:
       - name: Sync web assets with Capacitor Android
         run: npx cap sync android
 
-      - name: Build Debug APK
+      - name: Build Release APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Rename generated APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Resume-Matcher.apk
+      - name: Align and Sign Release APK
+        run: |
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          keytool -genkey -v -keystore release.keystore -alias resumematcher \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass ResumeMatcher2026 -keypass ResumeMatcher2026 \
+            -dname "CN=Resume Matcher, OU=App, O=Resume Matcher, L=Lahore, S=Punjab, C=PK"
+          "$BUILD_TOOLS/zipalign" -v -p 4 \
+            android/app/build/outputs/apk/release/app-release-unsigned.apk \
+            app-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks release.keystore \
+            --ks-key-alias resumematcher \
+            --ks-pass pass:ResumeMatcher2026 \
+            --key-pass pass:ResumeMatcher2026 \
+            --out Resume-Matcher.apk \
+            app-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose Resume-Matcher.apk
 
       - name: Upload Resume-Matcher.apk artifact
         uses: actions/upload-artifact@v4
