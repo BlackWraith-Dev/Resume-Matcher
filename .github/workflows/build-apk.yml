@@ -36,7 +36,9 @@ jobs:
           fi
 
       - name: Configure Android manifest, status bar & custom app icons
-        run: node scripts/configure-android.mjs
+        run: |
+          node scripts/configure-android.mjs
+          rm -f android/app/src/main/res/values/ic_launcher_background.xml
 
       - name: Sync web assets with Capacitor Android
         run: npx cap sync android
