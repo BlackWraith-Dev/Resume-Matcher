@@ -2,9 +2,8 @@
 /**
  * Configures the generated Capacitor Android project:
  * 1. Ensures INTERNET & ACCESS_NETWORK_STATE permissions in AndroidManifest.xml
- * 2. Configures light-mode status bar (#FFFFFF background, dark icons) in styles.xml & colors.xml
+ * 2. Enables true edge-to-edge transparent status & navigation bars
  * 3. Copies the custom Resume Matcher PNG icons into android/app/src/main/res/mipmap-*
- * 4. Sets adaptive launcher background color to crisp #FFFFFF
  */
 
 import fs from 'node:fs';
@@ -32,9 +31,9 @@ for (const perm of requiredPermissions) {
   }
 }
 fs.writeFileSync(manifestPath, manifest, 'utf8');
-console.log('✓ Verified AndroidManifest.xml permissions (INTERNET, ACCESS_NETWORK_STATE)');
+console.log('✓ Verified AndroidManifest.xml permissions');
 
-// 2. Configure light-mode status bar (#FFFFFF + dark status bar icons) in values/colors.xml & styles.xml
+// 2. Configure transparent edge-to-edge system bars in values/colors.xml & styles.xml
 const valuesDir = path.join(androidRes, 'values');
 fs.mkdirSync(valuesDir, { recursive: true });
 
@@ -54,9 +53,9 @@ const stylesXml = `<?xml version="1.0" encoding="utf-8"?>
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
-        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
         <item name="android:windowBackground">#FFFFFF</item>
     </style>
 
@@ -64,23 +63,49 @@ const stylesXml = `<?xml version="1.0" encoding="utf-8"?>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
-        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
         <item name="android:windowBackground">#FFFFFF</item>
     </style>
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">#FFFFFF</item>
-        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>
 `;
 fs.writeFileSync(path.join(valuesDir, 'styles.xml'), stylesXml, 'utf8');
-console.log('✓ Configured light-mode Android status bar (#FFFFFF, dark status icons)');
 
-// 3. Copy custom Resume Matcher PNG icons into mipmap-* folders
+// 3. Patch MainActivity.java to draw the WebView edge-to-edge behind system bars
+const mainActivityPath = path.join(
+  root, 'android', 'app', 'src', 'main', 'java', 'com', 'resumematcher', 'app', 'MainActivity.java'
+);
+if (fs.existsSync(mainActivityPath)) {
+  const edgeToEdgeActivity = `package com.resumematcher.app;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import androidx.core.view.WindowCompat;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+    }
+}
+`;
+  fs.writeFileSync(mainActivityPath, edgeToEdgeActivity, 'utf8');
+  console.log('✓ Enabled edge-to-edge fullscreen in MainActivity.java');
+}
+
+// 4. Copy custom Resume Matcher PNG icons into mipmap-* folders
 const iconsSrcRoot = path.join(root, 'assets', 'android-icons');
 const densities = ['mipmap-mdpi', 'mipmap-hdpi', 'mipmap-xhdpi', 'mipmap-xxhdpi', 'mipmap-xxxhdpi'];
 
@@ -94,7 +119,6 @@ for (const density of densities) {
   }
 }
 
-// Update adaptive icon XMLs to use #FFFFFF background + our foreground PNG
 const anydpiDir = path.join(androidRes, 'mipmap-anydpi-v26');
 fs.mkdirSync(anydpiDir, { recursive: true });
 const adaptiveIconXml = `<?xml version="1.0" encoding="utf-8"?>
@@ -105,4 +129,4 @@ const adaptiveIconXml = `<?xml version="1.0" encoding="utf-8"?>
 `;
 fs.writeFileSync(path.join(anydpiDir, 'ic_launcher.xml'), adaptiveIconXml, 'utf8');
 fs.writeFileSync(path.join(anydpiDir, 'ic_launcher_round.xml'), adaptiveIconXml, 'utf8');
-console.log('✓ Installed custom Resume Matcher PNG launcher icons across all Android mipmap densities');
+console.log('✓ Installed custom Resume Matcher PNG launcher icons');
