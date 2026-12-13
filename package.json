@@ -1,0 +1,21 @@
+{
+  "name": "resume-matcher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-Powered ATS Resume Matcher — Web & Capacitor Android App",
+  "scripts": {
+    "serve": "python -m http.server 4173 --directory public",
+    "cap:add:android": "npx cap add android",
+    "cap:configure": "node scripts/configure-android.mjs",
+    "cap:sync": "npx cap sync android",
+    "android:setup": "npx cap add android && node scripts/configure-android.mjs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/status-bar": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
