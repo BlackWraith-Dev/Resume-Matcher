@@ -4886,10 +4886,10 @@
         <button type="button" class="modal-close" id="close-apikey-modal" aria-label="Close modal">✕</button>
       </div>
       <p style="font-size:0.84rem; color:var(--ink-muted); line-height:1.55; margin-bottom:14px;">
-        Add a Google Gemini API key to enable live AI analysis with <strong>Google Search Grounding</strong> for real-time company culture and fairness reviews. Stored locally in your browser.
+        Live AI resume analysis with <strong>Google Search Grounding</strong> is enabled automatically. Optionally enter your own Google Gemini API key below to override the hosted proxy directly from your browser.
       </p>
 
-      <label class="field-label" for="gemini-key-input">Gemini API Key</label>
+      <label class="field-label" for="gemini-key-input">Custom Gemini API Key (Optional)</label>
       <div style="display:flex; gap:8px;">
         <input type="password" id="gemini-key-input" class="ws-input" placeholder="AIzaSy..." autocomplete="off" />
         <button type="button" class="btn-secondary btn-small" id="toggle-key-vis" style="flex-shrink:0;">Show</button>
@@ -4918,6 +4918,7 @@
     (() => {
       'use strict';
 
+      const DEFAULT_PROXY_URL = 'https://resume-matcher-api.usmanthemaster7.workers.dev';
       const STORAGE_API_KEY = 'resume_matcher_gemini_key';
       const STORAGE_MODEL = 'resume_matcher_gemini_model';
 
@@ -5246,18 +5247,33 @@ Requirements:
         toastStack: document.getElementById('toast-stack')
       };
 
-      function showToast(message, type = 'success') {
+      function showToast(message, type = 'success', action = null) {
         const toast = document.createElement('div');
         toast.className = `toast ${type === 'error' ? 'error' : ''}`;
         const dotColor = type === 'error' ? '#FCA5A5' : '#60A5FA';
-        toast.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${dotColor};flex-shrink:0;"></span><span>${escapeHtml(message)}</span>`;
-        el.toastStack.appendChild(toast);
-        setTimeout(() => {
+        toast.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${dotColor};flex-shrink:0;"></span><span style="flex:1;">${escapeHtml(message)}</span>`;
+
+        const dismiss = () => {
           toast.style.transition = 'opacity 0.28s ease, transform 0.28s ease';
           toast.style.opacity = '0';
           toast.style.transform = 'translateY(8px)';
           setTimeout(() => toast.remove(), 300);
-        }, 3000);
+        };
+
+        if (action && action.label && typeof action.onClick === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = action.label;
+          btn.style.cssText = 'margin-left:8px;padding:5px 12px;border-radius:9999px;border:1px solid rgba(255,255,255,0.28);background:#FFFFFF;color:#0F172A;font-size:0.75rem;font-weight:700;cursor:pointer;flex-shrink:0;';
+          btn.addEventListener('click', () => {
+            dismiss();
+            action.onClick();
+          });
+          toast.appendChild(btn);
+        }
+
+        el.toastStack.appendChild(toast);
+        setTimeout(dismiss, action ? 7500 : 3000);
       }
 
       function escapeHtml(str) {
@@ -6106,7 +6122,11 @@ Requirements:
          5. GEMINI REST API + GOOGLE SEARCH GROUNDING
          ----------------------------------------------------------------------- */
       async function runGeminiAnalysis(cvText, jobText, companyName) {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        const model = state.model || 'gemini-2.5-flash';
+        const usingPersonalKey = Boolean(state.apiKey);
+        const endpoint = usingPersonalKey
+          ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`
+          : `${DEFAULT_PROXY_URL}?model=${encodeURIComponent(model)}`;
 
         const systemPrompt = `You are an elite ATS Resume Intelligence & Hiring Culture Analyst.
 You have Google Search enabled. Use Google Search to look up recent Glassdoor, Reddit, and local tech forum reviews for the target company's hiring culture, interview process, and any reported favoritism, referral bias, or nepotism signals.
@@ -6160,8 +6180,22 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
           })
         });
 
-        const payload = await res.json();
-        if (!res.ok) throw new Error(payload?.error?.message || `Gemini API returned HTTP ${res.status}`);
+        const rawRespText = await res.text();
+        let payload = {};
+        try {
+          payload = rawRespText ? JSON.parse(rawRespText) : {};
+        } catch (_) {
+          payload = {};
+        }
+
+        if (!res.ok) {
+          const errMsg = res.status === 429
+            ? 'Live AI rate limit reached (429)'
+            : (payload?.error?.message || `Live AI returned HTTP ${res.status}`);
+          const err = new Error(errMsg);
+          err.status = res.status;
+          throw err;
+        }
 
         const candidate = payload?.candidates?.[0];
         const rawText = (candidate?.content?.parts || []).map((p) => p.text || '').join('\n').trim();
@@ -6254,7 +6288,8 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
           return;
         }
 
-        const useDemo = state.demoMode || !state.apiKey;
+        const hasLiveBackend = Boolean(state.apiKey || DEFAULT_PROXY_URL);
+        const useDemo = state.demoMode || !hasLiveBackend;
 
         el.analyzeBtn.disabled = true;
         if (el.mobAnalyzeBtn) {
@@ -6313,7 +6348,20 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
             el.mobScoresLoading.classList.add('hidden-view');
             el.mobScoresEmpty.classList.remove('hidden-view');
           }
-          showToast(`Gemini Error: ${err.message}. Enable Demo Mode to test immediately.`, 'error');
+          const isRateLimit = err?.status === 429 || /429|rate limit|quota/i.test(err?.message || '');
+          const toastText = isRateLimit
+            ? 'Live AI is busy right now (rate limit).'
+            : `Live AI unavailable (${err.message || 'network error'}).`;
+          showToast(toastText, 'error', {
+            label: 'Switch to Demo',
+            onClick: () => {
+              state.demoMode = true;
+              el.demoModeToggle.checked = true;
+              if (el.guestDemoToggle) el.guestDemoToggle.checked = true;
+              syncEngineStatusUI();
+              runAnalysis();
+            }
+          });
         } finally {
           el.analyzeBtn.disabled = false;
           if (el.mobAnalyzeBtn) {
@@ -6833,23 +6881,29 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
          8. WORKSPACE CONTROLS, DEMO MODE & API KEY MODAL
          ----------------------------------------------------------------------- */
       function syncEngineStatusUI() {
-        const hasKey = Boolean(state.apiKey);
-        el.keyStatusDot.classList.toggle('connected', hasKey);
-        if (el.guestKeyStatusDot) el.guestKeyStatusDot.classList.toggle('connected', hasKey);
-        if (!state.demoMode && hasKey) {
+        const hasPersonalKey = Boolean(state.apiKey);
+        const hasLive = hasPersonalKey || Boolean(DEFAULT_PROXY_URL);
+        el.keyStatusDot.classList.toggle('connected', hasLive);
+        if (el.guestKeyStatusDot) el.guestKeyStatusDot.classList.toggle('connected', hasLive);
+
+        if (!state.demoMode && hasLive) {
           el.engineModeBadge.classList.add('live');
-          el.engineModeLabel.textContent = `Gemini live · ${state.model}`;
-          if (el.guestModeLabel) el.guestModeLabel.textContent = 'Gemini live';
+          el.engineModeLabel.textContent = hasPersonalKey
+            ? `Custom key · ${state.model}`
+            : `Live AI · ${state.model}`;
+          if (el.guestModeLabel) {
+            el.guestModeLabel.textContent = hasPersonalKey ? 'Custom Gemini key' : 'Live AI';
+          }
           if (el.mobModePill) {
-            el.mobModePill.textContent = 'Gemini live';
+            el.mobModePill.textContent = 'Live AI';
             el.mobModePill.classList.remove('demo');
           }
         } else {
           el.engineModeBadge.classList.remove('live');
-          el.engineModeLabel.textContent = state.demoMode ? 'Demo mode' : 'Demo fallback';
-          if (el.guestModeLabel) el.guestModeLabel.textContent = state.demoMode ? 'Demo mode' : 'Demo fallback';
+          el.engineModeLabel.textContent = 'Demo mode';
+          if (el.guestModeLabel) el.guestModeLabel.textContent = 'Demo mode';
           if (el.mobModePill) {
-            el.mobModePill.textContent = state.demoMode ? 'Demo mode' : 'Demo ready';
+            el.mobModePill.textContent = 'Demo mode';
             el.mobModePill.classList.add('demo');
           }
         }
@@ -6888,8 +6942,12 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
       }
 
       function initWorkspaceControls() {
-        if (!state.apiKey) setDemoMode(true, false);
-        else syncEngineStatusUI();
+        // Default to Live AI mode whenever DEFAULT_PROXY_URL or a personal key is available
+        if (DEFAULT_PROXY_URL || state.apiKey) {
+          setDemoMode(false, false);
+        } else {
+          setDemoMode(true, false);
+        }
         updateInputCounters();
 
         el.backHomeBtn.addEventListener('click', returnToLandingView);
@@ -7073,14 +7131,15 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
           const model = el.geminiModelSelect.value;
           state.apiKey = key;
           state.model = model;
+          localStorage.setItem(STORAGE_MODEL, model);
           if (key) {
             localStorage.setItem(STORAGE_API_KEY, key);
-            localStorage.setItem(STORAGE_MODEL, model);
             setDemoMode(false, false);
-            showToast(`Gemini API key saved (${model}). Live Search Grounding enabled.`);
+            showToast(`Personal Gemini key saved (${model}). Direct API mode enabled.`);
           } else {
             localStorage.removeItem(STORAGE_API_KEY);
-            showToast('No key entered — Demo Mode remains available.');
+            setDemoMode(false, false);
+            showToast(`Using hosted Live AI proxy (${model}).`);
           }
           syncEngineStatusUI();
           closeApiModal();
@@ -7091,7 +7150,7 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
           localStorage.removeItem(STORAGE_API_KEY);
           el.geminiKeyInput.value = '';
           syncEngineStatusUI();
-          showToast('Saved Gemini API key cleared.');
+          showToast('Personal key cleared — using hosted Live AI proxy.');
         });
 
         // Native Mobile App Shell Event Bindings
