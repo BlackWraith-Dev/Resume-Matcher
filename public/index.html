@@ -28,9 +28,9 @@
     })();
   </script>
 
-  <!-- Client-side PDF & DOCX parsing libraries (No build step) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" defer></script>
+  <!-- Client-side PDF & DOCX parsing libraries (Matched jsDelivr CDN versions, no build step) -->
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" defer></script>
 
   <style>
     /* =========================================================================
@@ -6009,20 +6009,63 @@ Requirements:
       }
 
       /* -----------------------------------------------------------------------
-         4. CLIENT-SIDE FILE PARSING (pdf.js & mammoth.js)
+         4. CLIENT-SIDE FILE PARSING (Magic-Byte Detection, pdf.js, Mammoth + Pure-JS DOCX)
          ----------------------------------------------------------------------- */
+      const PDFJS_WORKER_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
       function configurePdfWorker() {
         if (window.pdfjsLib) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
         }
       }
 
-      async function extractTextFromPDF(file) {
+      function sanitizeExtractedText(text) {
+        return String(text ?? '')
+          .replace(/\r\n/g, '\n')
+          .replace(/\r/g, '\n')
+          .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\uFFFD]/g, ' ')
+          .replace(/[ \t]+\n/g, '\n')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      }
+
+      function detectFileKindByMagicBytes(buffer) {
+        const bytes = new Uint8Array(buffer);
+        if (bytes.length >= 4) {
+          // %PDF (0x25 0x50 0x44 0x46)
+          if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) {
+            return 'pdf';
+          }
+          // PK.. ZIP container / DOCX (0x50 0x4B 0x03 0x04)
+          if (bytes[0] === 0x50 && bytes[1] === 0x4B && bytes[2] === 0x03 && bytes[3] === 0x04) {
+            return 'docx';
+          }
+          // OLE2 Compound Binary / legacy .doc (0xD0 0xCF 0x11 0xE0)
+          if (bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0) {
+            return 'legacy-doc';
+          }
+        }
+
+        // Guard against other binary payloads (images, executables, archives)
+        const sampleLen = Math.min(bytes.length, 2048);
+        let suspicious = 0;
+        for (let i = 0; i < sampleLen; i++) {
+          const b = bytes[i];
+          if (b === 0x00) return 'binary';
+          if (b < 0x09 || (b > 0x0D && b < 0x20)) suspicious++;
+        }
+        if (sampleLen > 0 && suspicious / sampleLen > 0.12) {
+          return 'binary';
+        }
+        return 'text';
+      }
+
+      async function extractTextFromPDFBuffer(buffer) {
         configurePdfWorker();
-        if (!window.pdfjsLib) throw new Error('pdf.js failed to load. Please paste text directly.');
-        const buffer = await file.arrayBuffer();
-        const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+        if (!window.pdfjsLib) {
+          throw new Error('PDF parser failed to load. Please check your connection or paste your text directly.');
+        }
+        const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(buffer.slice(0)) }).promise;
         const allLines = [];
 
         for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
@@ -6039,47 +6082,240 @@ Requirements:
 
           const sortedY = Array.from(rows.keys()).sort((a, b) => b - a);
           for (const y of sortedY) {
-            const lineText = rows.get(y).sort((a, b) => a.x - b.x).map((s) => s.text).join(' ').replace(/\s+/g, ' ').trim();
+            const lineText = rows
+              .get(y)
+              .sort((a, b) => a.x - b.x)
+              .map((s) => s.text)
+              .join(' ')
+              .replace(/\s+/g, ' ')
+              .trim();
             if (lineText) allLines.push(lineText);
           }
         }
-        return allLines.join('\n');
+
+        const cleaned = sanitizeExtractedText(allLines.join('\n'));
+        if (cleaned.replace(/\s+/g, '').length < 20) {
+          throw new Error('This PDF looks like a scanned image—please upload a text-based PDF/DOCX or paste your CV text.');
+        }
+        return cleaned;
       }
 
-      async function extractTextFromDOCX(file) {
-        if (!window.mammoth) throw new Error('mammoth.js failed to load. Please paste your CV text directly.');
+      // Pure-JS DOCX fallback using ZIP Central Directory + DecompressionStream('deflate-raw')
+      async function extractDocxPureJsFallback(buffer) {
+        const bytes = new Uint8Array(buffer);
+        const view = new DataView(buffer);
+
+        // Locate End of Central Directory (0x06054b50) scanning backward from end
+        let eocdOffset = -1;
+        const minEocd = Math.max(0, bytes.length - 65557);
+        for (let pos = bytes.length - 22; pos >= minEocd; pos--) {
+          if (view.getUint32(pos, true) === 0x06054b50) {
+            eocdOffset = pos;
+            break;
+          }
+        }
+        if (eocdOffset === -1) {
+          throw new Error('Could not read DOCX archive structure.');
+        }
+
+        const totalEntries = view.getUint16(eocdOffset + 10, true);
+        const cdOffset = view.getUint32(eocdOffset + 16, true);
+        const decoder = new TextDecoder('utf-8');
+
+        let cursor = cdOffset;
+        let docEntry = null;
+        for (let i = 0; i < totalEntries && cursor + 46 <= bytes.length; i++) {
+          if (view.getUint32(cursor, true) !== 0x02014b50) break;
+          const compression = view.getUint16(cursor + 10, true);
+          const compSize = view.getUint32(cursor + 20, true);
+          const nameLen = view.getUint16(cursor + 28, true);
+          const extraLen = view.getUint16(cursor + 30, true);
+          const commentLen = view.getUint16(cursor + 32, true);
+          const localOffset = view.getUint32(cursor + 42, true);
+          const entryName = decoder.decode(bytes.subarray(cursor + 46, cursor + 46 + nameLen));
+
+          if (entryName.toLowerCase() === 'word/document.xml') {
+            docEntry = { compression, compSize, localOffset };
+            break;
+          }
+          cursor += 46 + nameLen + extraLen + commentLen;
+        }
+
+        if (!docEntry) {
+          throw new Error('Uploaded ZIP file is not a valid Word (.docx) document.');
+        }
+
+        // Read local file header (0x04034b50) to find exact compressed payload offset
+        if (view.getUint32(docEntry.localOffset, true) !== 0x04034b50) {
+          throw new Error('Invalid DOCX local file header.');
+        }
+        const localNameLen = view.getUint16(docEntry.localOffset + 26, true);
+        const localExtraLen = view.getUint16(docEntry.localOffset + 28, true);
+        const dataStart = docEntry.localOffset + 30 + localNameLen + localExtraLen;
+        const compressedBytes = bytes.subarray(dataStart, dataStart + docEntry.compSize);
+
+        let xmlString = '';
+        if (docEntry.compression === 0) {
+          xmlString = decoder.decode(compressedBytes);
+        } else if (docEntry.compression === 8) {
+          if (typeof DecompressionStream === 'undefined') {
+            throw new Error('Browser does not support DecompressionStream for DOCX fallback.');
+          }
+          const ds = new DecompressionStream('deflate-raw');
+          const inflatedStream = new Blob([compressedBytes]).stream().pipeThrough(ds);
+          xmlString = await new Response(inflatedStream).text();
+        } else {
+          throw new Error(`Unsupported DOCX compression method (${docEntry.compression}).`);
+        }
+
+        return parseWordDocumentXml(xmlString);
+      }
+
+      function decodeXmlEntities(str) {
+        return str
+          .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+          .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+          .replace(/&amp;/g, '&')
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/&quot;/g, '"')
+          .replace(/&apos;/g, "'");
+      }
+
+      function parseWordDocumentXml(xmlString) {
+        // Primary: XML DOM extraction preserving paragraph breaks (<w:p>) and <w:t> runs
+        try {
+          const doc = new DOMParser().parseFromString(xmlString, 'application/xml');
+          if (!doc.querySelector('parsererror')) {
+            const paragraphs = Array.from(doc.getElementsByTagNameNS('*', 'p'));
+            const lines = [];
+            for (const p of paragraphs) {
+              let line = '';
+              const walk = (node) => {
+                if (node.nodeType !== 1) return;
+                const local = node.localName;
+                if (local === 't') {
+                  line += node.textContent || '';
+                } else if (local === 'tab') {
+                  line += ' ';
+                } else if (local === 'br' || local === 'cr') {
+                  line += '\n';
+                } else {
+                  for (const child of node.childNodes) walk(child);
+                }
+              };
+              walk(p);
+              const trimmed = line.replace(/[ \t]+/g, ' ').trim();
+              if (trimmed) lines.push(trimmed);
+            }
+            if (lines.length) {
+              return sanitizeExtractedText(lines.join('\n'));
+            }
+          }
+        } catch (_) {
+          // Fall through to lightweight regex XML extraction
+        }
+
+        const withBreaks = xmlString
+          .replace(/<w:tab\b[^>]*\/>/gi, ' ')
+          .replace(/<w:(?:br|cr)\b[^>]*\/>/gi, '\n')
+          .replace(/<\/w:p>/gi, '\n');
+
+        const chunks = [];
+        const tokenRegex = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|(\n)/gi;
+        let match;
+        while ((match = tokenRegex.exec(withBreaks)) !== null) {
+          if (match[2]) chunks.push('\n');
+          else chunks.push(decodeXmlEntities(match[1]));
+        }
+        return sanitizeExtractedText(chunks.join(''));
+      }
+
+      async function extractTextFromDOCXBuffer(buffer) {
+        let mammothErr = null;
+        if (window.mammoth && typeof window.mammoth.extractRawText === 'function') {
+          try {
+            const result = await window.mammoth.extractRawText({ arrayBuffer: buffer.slice(0) });
+            const cleaned = sanitizeExtractedText(
+              (result.value || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join('\n')
+            );
+            if (cleaned) return cleaned;
+          } catch (err) {
+            mammothErr = err;
+            console.warn('Mammoth extraction failed, trying pure-JS DOCX fallback:', err);
+          }
+        }
+
+        try {
+          const fallbackText = await extractDocxPureJsFallback(buffer);
+          if (fallbackText) return fallbackText;
+        } catch (fallbackErr) {
+          throw new Error(fallbackErr.message || mammothErr?.message || 'Failed to read DOCX document.');
+        }
+        throw new Error('Could not find readable text inside that DOCX document.');
+      }
+
+      async function extractTextFromUploadedFile(file, allowedLabel = 'CV') {
         const buffer = await file.arrayBuffer();
-        const result = await window.mammoth.extractRawText({ arrayBuffer: buffer });
-        return result.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join('\n');
+        const kind = detectFileKindByMagicBytes(buffer);
+
+        if (kind === 'legacy-doc') {
+          throw new Error("Legacy .doc files aren't supported—please save as .docx or PDF.");
+        }
+        if (kind === 'pdf') {
+          return { kind, text: await extractTextFromPDFBuffer(buffer) };
+        }
+        if (kind === 'docx') {
+          return { kind, text: await extractTextFromDOCXBuffer(buffer) };
+        }
+        if (kind === 'binary') {
+          throw new Error(`Unsupported binary file for ${allowedLabel}. Please upload a text-based PDF, DOCX, or plain text file.`);
+        }
+
+        // Plain text file (safe UTF-8 decode, never called on %PDF, PK.., or binary files)
+        const rawText = new TextDecoder('utf-8').decode(buffer);
+        return { kind: 'text', text: sanitizeExtractedText(rawText) };
+      }
+
+      function clearCvFileBadges() {
+        if (el.cvFileInput) el.cvFileInput.value = '';
+        if (el.mobCvFile) el.mobCvFile.value = '';
+        el.cvFilePill?.classList.remove('show');
+        el.mobCvChip?.classList.remove('show');
+      }
+
+      function clearJobFileBadges() {
+        if (el.jobFileInput) el.jobFileInput.value = '';
+        if (el.mobJobFile) el.mobJobFile.value = '';
+        el.jobFilePill?.classList.remove('show');
+        el.mobJobChip?.classList.remove('show');
       }
 
       async function handleCvFile(file) {
         if (!file) return;
-        const name = file.name.toLowerCase();
         try {
-          const text = name.endsWith('.pdf')
-            ? await extractTextFromPDF(file)
-            : name.endsWith('.docx')
-              ? await extractTextFromDOCX(file)
-              : await file.text();
+          const { text } = await extractTextFromUploadedFile(file, 'CV');
 
-          if (!text.trim()) {
+          if (!text || !text.trim()) {
+            clearCvFileBadges();
             showToast('Could not extract readable text from that file. Try pasting your CV below.', 'error');
             return;
           }
 
-          el.cvTextarea.value = text.trim();
-          el.cvFileName.textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+          el.cvTextarea.value = text;
+          const displayName = file.name || 'Uploaded Resume';
+          el.cvFileName.textContent = `${displayName} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
           el.cvFilePill.classList.add('show');
-          if (el.mobCvText) el.mobCvText.value = text.trim();
+          if (el.mobCvText) el.mobCvText.value = text;
           if (el.mobCvChipName && el.mobCvChip) {
-            el.mobCvChipName.textContent = file.name;
+            el.mobCvChipName.textContent = displayName;
             el.mobCvChip.classList.add('show');
           }
           updateInputCounters();
-          showToast(`Parsed "${file.name}" successfully.`);
+          showToast(`Parsed "${displayName}" successfully.`);
         } catch (err) {
           console.error(err);
+          clearCvFileBadges();
           showToast(err.message || 'Failed to parse CV file.', 'error');
         }
       }
@@ -6087,18 +6323,21 @@ Requirements:
       async function handleJobFile(file) {
         if (!file) return;
         try {
-          const name = file.name.toLowerCase();
-          const text = name.endsWith('.pdf') ? await extractTextFromPDF(file) : await file.text();
-          if (!text.trim()) {
-            showToast('Could not extract text from Job PDF.', 'error');
+          const { text } = await extractTextFromUploadedFile(file, 'Job Details');
+
+          if (!text || !text.trim()) {
+            clearJobFileBadges();
+            showToast('Could not extract readable text from that job document.', 'error');
             return;
           }
-          el.jobTextarea.value = text.trim();
-          el.jobFileName.textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+
+          el.jobTextarea.value = text;
+          const displayName = file.name || 'Uploaded Job';
+          el.jobFileName.textContent = `${displayName} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
           el.jobFilePill.classList.add('show');
-          if (el.mobJobText) el.mobJobText.value = text.trim();
+          if (el.mobJobText) el.mobJobText.value = text;
           if (el.mobJobChipName && el.mobJobChip) {
-            el.mobJobChipName.textContent = file.name;
+            el.mobJobChipName.textContent = displayName;
             el.mobJobChip.classList.add('show');
           }
 
@@ -6111,10 +6350,11 @@ Requirements:
           }
 
           updateInputCounters();
-          showToast(`Extracted Job PDF "${file.name}".`);
+          showToast(`Extracted "${displayName}" successfully.`);
         } catch (err) {
           console.error(err);
-          showToast(err.message || 'Failed to parse Job PDF.', 'error');
+          clearJobFileBadges();
+          showToast(err.message || 'Failed to parse Job file.', 'error');
         }
       }
 
@@ -6199,7 +6439,7 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
 
         const candidate = payload?.candidates?.[0];
         const rawText = (candidate?.content?.parts || []).map((p) => p.text || '').join('\n').trim();
-        const parsed = extractJsonSafely(rawText);
+        const parsed = safeParseAIJson(rawText);
         const chunks = candidate?.groundingMetadata?.groundingChunks || [];
         const groundingSources = chunks
           .filter((c) => c?.web?.uri)
@@ -6212,12 +6452,71 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
         return normalizeAnalysis(parsed, groundingSources);
       }
 
-      function extractJsonSafely(text) {
-        const cleaned = text.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+      function escapeControlCharsInsideJsonStrings(jsonText) {
+        let out = '';
+        let inString = false;
+        let escaped = false;
+
+        for (let i = 0; i < jsonText.length; i++) {
+          const ch = jsonText[i];
+          const code = jsonText.charCodeAt(i);
+
+          if (inString) {
+            if (escaped) {
+              out += ch;
+              escaped = false;
+            } else if (ch === '\\') {
+              out += ch;
+              escaped = true;
+            } else if (ch === '"') {
+              out += ch;
+              inString = false;
+            } else if (code === 0x0A) {
+              out += '\\n';
+            } else if (code === 0x0D) {
+              out += '\\r';
+            } else if (code === 0x09) {
+              out += '\\t';
+            } else if (code < 0x20) {
+              out += '\\u' + code.toString(16).padStart(4, '0');
+            } else {
+              out += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inString = true;
+              out += ch;
+            } else if (code < 0x20 && code !== 0x09 && code !== 0x0A && code !== 0x0D) {
+              out += ' ';
+            } else {
+              out += ch;
+            }
+          }
+        }
+        return out;
+      }
+
+      function safeParseAIJson(rawText) {
+        const cleaned = String(rawText ?? '')
+          .replace(/```json\s*/gi, '')
+          .replace(/```\s*/g, '')
+          .trim();
         const firstBrace = cleaned.indexOf('{');
         const lastBrace = cleaned.lastIndexOf('}');
-        if (firstBrace === -1 || lastBrace === -1) throw new Error('AI response did not contain valid JSON.');
-        return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+        if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+          throw new Error('AI response did not contain a valid JSON object.');
+        }
+
+        const extracted = cleaned.slice(firstBrace, lastBrace + 1);
+
+        try {
+          return JSON.parse(extracted);
+        } catch (_) {
+          // Repair stray unescaped control characters inside JSON string literals & trailing commas
+          const repaired = escapeControlCharsInsideJsonStrings(extracted)
+            .replace(/,\s*([}\]])/g, '$1');
+          return JSON.parse(repaired);
+        }
       }
 
       function normalizeAnalysis(raw, groundingSources = []) {
@@ -6258,9 +6557,9 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
          6. ANALYSIS EXECUTION & CIRCULAR GAUGE DASHBOARD RENDERING
          ----------------------------------------------------------------------- */
       async function runAnalysis() {
-        const cvText = (isAppMode && el.mobCvText ? el.mobCvText.value : el.cvTextarea.value).trim();
-        const jobText = (isAppMode && el.mobJobText ? el.mobJobText.value : el.jobTextarea.value).trim();
-        const companyName = (isAppMode && el.mobCompanyInput ? el.mobCompanyInput.value : el.companyInput.value).trim() || 'Target Company';
+        const cvText = sanitizeExtractedText(isAppMode && el.mobCvText ? el.mobCvText.value : el.cvTextarea.value);
+        const jobText = sanitizeExtractedText(isAppMode && el.mobJobText ? el.mobJobText.value : el.jobTextarea.value);
+        const companyName = sanitizeExtractedText(isAppMode && el.mobCompanyInput ? el.mobCompanyInput.value : el.companyInput.value) || 'Target Company';
 
         // Keep desktop & mobile text fields synced
         el.cvTextarea.value = cvText;
