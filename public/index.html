@@ -3,17 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FFFFFF" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Resume Matcher — Career Intelligence</title>
-  <link rel="icon" type="image/png" href="app-icon.png" />
-  <link rel="apple-touch-icon" href="app-icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Instant pre-paint App Mode detection (Capacitor Android APK or ?app=1) -->
+  <!-- Instant frame-0 App Mode boot guard (runs before any styles or body HTML) -->
   <script>
     (function () {
       var isNative = Boolean(
@@ -23,10 +13,43 @@
       );
       var isAppParam = new URLSearchParams(window.location.search).get('app') === '1';
       if (isNative || isAppParam) {
-        document.documentElement.classList.add('app-mode');
+        document.documentElement.classList.add('app-mode', 'is-app-booting');
       }
     })();
   </script>
+  <style>
+    /* Critical frame-0 styles: keeps gradient intro visible & hides dashboard until intro fades */
+    html.is-app-booting,
+    html.is-app-booting body {
+      background-color: #140E2E !important;
+      overflow: hidden !important;
+    }
+    html.is-app-booting #tahoe-overlay {
+      display: flex !important;
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      z-index: 99999 !important;
+      opacity: 1 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    html.is-app-booting #view-mobile-app,
+    html.is-app-booting #view-landing,
+    html.is-app-booting #view-workspace {
+      visibility: hidden !important;
+    }
+  </style>
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Resume Matcher — Career Intelligence</title>
+  <link rel="icon" type="image/png" href="app-icon.png" />
+  <link rel="apple-touch-icon" href="app-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Client-side PDF & DOCX parsing libraries (Matched jsDelivr CDN versions, no build step) -->
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
@@ -509,9 +532,20 @@
     }
 
     .mob-gauge-label {
-      font-size: 0.74rem;
+      font-size: 0.69rem;
       font-weight: 700;
+      line-height: 1.26;
       color: var(--ink-secondary);
+      max-width: 112px;
+    }
+
+    .mob-gauge-sub {
+      font-size: 0.61rem;
+      font-weight: 500;
+      color: var(--ink-subtle);
+      line-height: 1.22;
+      margin-top: 2px;
+      max-width: 112px;
     }
 
     .mob-delta-chip {
@@ -825,7 +859,13 @@
     html.app-mode .toast {
       border-radius: 9999px;
       justify-content: center;
-      padding: 10px 18px;
+      padding: 10px 16px;
+    }
+
+    html.app-mode .toast.toast-card {
+      border-radius: 16px;
+      justify-content: space-between;
+      padding: 12px 14px;
     }
 
     /* App Mode Edge-to-Edge Fullscreen Intro Overlay (behind transparent status & gesture bars) */
@@ -1475,10 +1515,18 @@
     }
 
     .hero-gauge-label {
-      font-size: 0.74rem;
+      font-size: 0.71rem;
       font-weight: 600;
       color: var(--ink-secondary);
-      line-height: 1.25;
+      line-height: 1.24;
+    }
+
+    .hero-gauge-sub {
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--ink-subtle);
+      line-height: 1.22;
+      margin-top: 2px;
     }
 
     .preview-audit-list {
@@ -1809,7 +1857,7 @@
       line-height: 1.5;
     }
 
-    /* --- SLIDE 3: DEDICATED SUBSCRIPTION PAGE (GEMINI / CLAUDE STYLE) --- */
+    /* --- SLIDE 3: DEDICATED SUBSCRIPTION PAGE --- */
     .pricing-centered-header {
       text-align: center;
       max-width: 680px;
@@ -2091,7 +2139,7 @@
     #tahoe-overlay {
       position: fixed;
       inset: 0;
-      z-index: 999;
+      z-index: 99999;
       display: none;
       align-items: center;
       justify-content: center;
@@ -2329,7 +2377,7 @@
     }
 
     /* =========================================================================
-       5. LIGHT-MODE MATCHER WORKSPACE + CLEARLY VISIBLE 2D DOODLE LOOP
+       5. EDITORIAL LIGHT-MODE DESKTOP WORKSPACE (LINEAR / NOTION / APPLE STYLE)
        ========================================================================= */
     #view-workspace {
       position: relative;
@@ -2338,13 +2386,13 @@
       padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Projector-Ready Darker Slate-Grey 2D SVG Doodle Pattern (opacity 0.26, stroke 1.7, #334155 / #475569) */
+    /* Subtle 2D SVG Doodle Pattern on Desktop Margins */
     .workspace-doodle-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.26;
+      opacity: 0.14;
       background-repeat: repeat;
       background-size: 400px 400px;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400' fill='none' stroke='%23334155' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(28,24) rotate(-8)'%3E%3Crect x='0' y='0' width='28' height='36' rx='4'/%3E%3Cline x1='6' y1='10' x2='22' y2='10'/%3E%3Cline x1='6' y1='17' x2='22' y2='17'/%3E%3Cline x1='6' y1='24' x2='16' y2='24'/%3E%3C/g%3E%3Cg transform='translate(140,32) rotate(6)' stroke='%23475569'%3E%3Crect x='4' y='2' width='34' height='22' rx='3'/%3E%3Cpath d='M0 28h42l-4-4H4l-4 4z'/%3E%3C/g%3E%3Cg transform='translate(268,26) rotate(-10)'%3E%3Crect x='0' y='4' width='22' height='26' rx='4'/%3E%3Crect x='8' y='0' width='22' height='26' rx='4'/%3E%3Cpath d='M14 13l3 3 6-6'/%3E%3C/g%3E%3Cg transform='translate(340,46) rotate(8)' stroke='%23475569'%3E%3Cpath d='M4 10h20v14a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8V10z'/%3E%3Cpath d='M24 13h4a4 4 0 0 1 0 8h-4'/%3E%3Cpath d='M10 3c0 2 2 2 2 4M16 3c0 2 2 2 2 4'/%3E%3C/g%3E%3Cg transform='translate(76,128) rotate(5)' stroke='%23475569'%3E%3Cpath d='M4 4h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H14l-8 6v-6H4a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z'/%3E%3Ccircle cx='12' cy='15' r='1.3' fill='%23475569'/%3E%3Ccircle cx='18' cy='15' r='1.3' fill='%23475569'/%3E%3Ccircle cx='24' cy='15' r='1.3' fill='%23475569'/%3E%3C/g%3E%3Cg transform='translate(208,118) rotate(-6)'%3E%3Ccircle cx='14' cy='14' r='13'/%3E%3Cpath d='M8.5 14.5l3.5 3.5 7.5-7.5'/%3E%3C/g%3E%3Cg transform='translate(310,148) rotate(12)' stroke='%23475569'%3E%3Cpolygon points='12,0 15,8 24,8 17,13 19,22 12,17 5,22 7,13 0,8 9,8'/%3E%3C/g%3E%3Cg transform='translate(24,228) rotate(9)' stroke='%23475569'%3E%3Cpath d='M8 4L0 12l8 8M20 4l8 8-8 8M16 2l-4 20'/%3E%3C/g%3E%3Cg transform='translate(136,216) rotate(-7)'%3E%3Crect x='0' y='0' width='26' height='34' rx='4'/%3E%3Ccircle cx='13' cy='11' r='4'/%3E%3Cpath d='M6 25c2-4 12-4 14 0'/%3E%3C/g%3E%3Cg transform='translate(256,222) rotate(5)' stroke='%23475569'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='20' y1='20' x2='28' y2='28'/%3E%3C/g%3E%3Cg transform='translate(342,248) rotate(-14)'%3E%3Ccircle cx='10' cy='10' r='8'/%3E%3Cpath d='M10 6v4l3 2'/%3E%3C/g%3E%3Cg transform='translate(68,324) rotate(-5)'%3E%3Cpath d='M2 14L28 2l-6 26-7-9-13-5z'/%3E%3Cline x1='15' y1='19' x2='28' y2='2'/%3E%3C/g%3E%3Cg transform='translate(194,316) rotate(8)' stroke='%23475569'%3E%3Cpath d='M4 8h20v14a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8V8z'/%3E%3Cpath d='M24 11h4a3.5 3.5 0 0 1 0 7h-4'/%3E%3C/g%3E%3Cg transform='translate(304,332) rotate(-8)'%3E%3Ccircle cx='13' cy='13' r='12'/%3E%3Cpath d='M8 13.5l3.2 3.2L18.5 9.5'/%3E%3C/g%3E%3C/svg%3E");
@@ -2364,10 +2412,10 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid #E2E8F0;
-      padding: calc(12px + env(safe-area-inset-top, 0px)) 28px 12px;
+      padding: calc(11px + env(safe-area-inset-top, 0px)) 28px 11px;
     }
 
-    /* App Mode Default Guest Profile Avatar & Popover */
+    /* App Mode Default Guest Profile Avatar & Popover (Mathematically Centered) */
     .app-guest-menu {
       display: none;
       position: relative;
@@ -2381,12 +2429,19 @@
       border-radius: 50%;
       background: #E2E8F0;
       border: 1px solid #CBD5E1;
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       padding: 0;
       overflow: hidden;
       transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease;
+    }
+
+    .guest-avatar-btn svg,
+    .guest-popover-avatar svg {
+      display: block;
+      flex-shrink: 0;
     }
 
     .guest-avatar-btn:hover,
@@ -2403,10 +2458,10 @@
       position: absolute;
       top: calc(100% + 10px);
       right: 0;
-      width: 268px;
+      width: 244px;
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px;
       box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.05);
       z-index: 90;
@@ -2426,8 +2481,7 @@
       display: flex;
       align-items: center;
       gap: 11px;
-      padding-bottom: 12px;
-      margin-bottom: 10px;
+      padding-bottom: 10px;
       border-bottom: 1px solid #F1F5F9;
     }
 
@@ -2437,8 +2491,9 @@
       border-radius: 50%;
       background: #E2E8F0;
       border: 1px solid #CBD5E1;
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
       overflow: hidden;
     }
@@ -2461,48 +2516,20 @@
       border-radius: 99px;
     }
 
-    .guest-popover-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      width: 100%;
-      min-height: 44px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: transparent;
-      border: none;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--ink-primary);
-      cursor: pointer;
-      text-align: left;
-      transition: background 0.18s ease;
-    }
-
-    .guest-popover-row:hover {
-      background: #F8FAFC;
-    }
-
     .guest-popover-foot {
-      margin-top: 8px;
-      padding-top: 9px;
-      border-top: 1px solid #F1F5F9;
-      font-size: 0.74rem;
+      margin-top: 10px;
+      font-size: 0.75rem;
       color: var(--ink-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      line-height: 1.45;
     }
 
     .workspace-topbar-inner {
-      max-width: 1380px;
+      max-width: 1180px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      flex-wrap: wrap;
     }
 
     .topbar-left {
@@ -2514,265 +2541,173 @@
     .btn-back {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 7px 13px;
-      border-radius: var(--radius-btn);
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: transparent;
+      border: 1px solid transparent;
       font-size: 0.82rem;
       font-weight: 600;
-      color: var(--ink-primary);
+      color: var(--ink-muted);
       cursor: pointer;
-      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      transition: border-color 0.18s, color 0.18s, background 0.18s;
     }
 
     .btn-back:hover {
-      border-color: var(--cobalt-border);
-      color: var(--cobalt);
-      background: var(--cobalt-soft);
+      border-color: #E2E8F0;
+      color: var(--ink-primary);
+      background: #F8FAFC;
     }
 
     .topbar-divider {
       width: 1px;
-      height: 20px;
+      height: 18px;
       background: #E2E8F0;
     }
 
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .mode-badge {
+    .topbar-clear-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 6px;
-      background: var(--status-warn-bg);
-      color: #B45309;
-      border: 1px solid rgba(217, 119, 6, 0.22);
-    }
-
-    .mode-badge.live {
-      background: var(--cobalt-soft);
-      color: var(--cobalt);
-      border-color: rgba(37, 99, 235, 0.24);
-    }
-
-    .toggle-control {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--ink-primary);
-      cursor: pointer;
-      padding: 6px 11px;
-      border-radius: var(--radius-btn);
-      background: #FFFFFF;
+      padding: 6px 13px;
+      border-radius: 9999px;
+      background: transparent;
       border: 1px solid #E2E8F0;
-      user-select: none;
-    }
-
-    .toggle-switch {
-      position: relative;
-      width: 36px;
-      height: 20px;
-      border-radius: 99px;
-      background: #CBD5E1;
-      transition: background 0.22s ease;
-    }
-
-    .toggle-switch::after {
-      content: '';
-      position: absolute;
-      top: 2.5px;
-      left: 2.5px;
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
-      transition: transform 0.22s var(--ease-out-expo);
-    }
-
-    .toggle-control input {
-      display: none;
-    }
-
-    .toggle-control input:checked + .toggle-switch {
-      background: var(--cobalt);
-    }
-
-    .toggle-control input:checked + .toggle-switch::after {
-      transform: translateX(16px);
-    }
-
-    .btn-apikey {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 14px;
-      border-radius: var(--radius-btn);
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      font-size: 0.82rem;
+      font-size: 0.79rem;
       font-weight: 600;
-      color: var(--ink-primary);
+      color: var(--ink-subtle);
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
     }
 
-    .btn-apikey:hover {
-      border-color: var(--cobalt-border);
-      color: var(--cobalt);
+    .topbar-clear-btn:hover {
+      color: var(--ink-primary);
+      border-color: #CBD5E1;
+      background: #F8FAFC;
     }
 
-    .key-status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #94A3B8;
-    }
-
-    .key-status-dot.connected {
-      background: var(--status-good);
-    }
-
-    /* Main Workspace Grid */
+    /* Editorial Document Workspace Shell */
     .workspace-shell {
       position: relative;
       z-index: 2;
-      max-width: 1380px;
-      margin: 26px auto 0;
-      padding: 0 32px;
-      display: grid;
-      grid-template-columns: minmax(340px, 425px) minmax(0, 1fr);
-      gap: 24px;
-      align-items: start;
-    }
-
-    /* Solid Crisp #FFFFFF Workspace Cards over clearly visible looping doodles */
-    .ws-card {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 12px 32px -14px rgba(15, 23, 42, 0.08);
-    }
-
-    .input-stack {
+      max-width: 1180px;
+      margin: 28px auto 0;
+      padding: 0 28px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
-      position: sticky;
-      top: 80px;
+      gap: 24px;
     }
 
-    .card-head {
+    .editorial-sheet {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 16px 40px -24px rgba(15, 23, 42, 0.1);
+    }
+
+    .doc-split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+    }
+
+    .doc-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: relative;
+      transition: background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .doc-pane:first-child {
+      border-right: 1px solid #E2E8F0;
+    }
+
+    .doc-pane.dragover {
+      background: #F8FBFF;
+      box-shadow: inset 0 0 0 2px rgba(37, 99, 235, 0.45);
+    }
+
+    .doc-pane-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      gap: 12px;
+      padding: 14px 22px;
+      border-bottom: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      min-height: 58px;
     }
 
-    .card-title {
-      display: flex;
+    .doc-pane-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .doc-upload-group {
+      display: inline-flex;
       align-items: center;
       gap: 9px;
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: var(--ink-primary);
+      flex-shrink: 0;
     }
 
-    .step-num {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      background: var(--cobalt-soft);
-      color: var(--cobalt);
-      font-size: 0.74rem;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-    }
-
-    .card-sub-caption {
-      font-size: 0.74rem;
+    .doc-upload-hint {
+      font-size: 0.72rem;
       font-weight: 500;
-      color: var(--ink-subtle);
+      color: #64748B;
+      letter-spacing: 0.01em;
     }
 
-    .dropzone {
-      position: relative;
-      border: 1.5px dashed rgba(37, 99, 235, 0.3);
+    .doc-upload-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 9999px;
+      border: 1px solid #E2E8F0;
       background: #F8FAFC;
-      border-radius: 12px;
-      padding: 16px 14px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .dropzone:hover,
-    .dropzone.dragover {
-      border-color: var(--cobalt);
-      background: #EFF6FF;
-    }
-
-    .dropzone input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-    }
-
-    .dropzone-icon {
-      width: 34px;
-      height: 34px;
-      margin: 0 auto 7px;
-      border-radius: 9px;
-      background: var(--cobalt-soft);
-      color: var(--cobalt);
-      display: grid;
-      place-items: center;
-    }
-
-    .dropzone p {
-      font-size: 0.83rem;
-      font-weight: 600;
       color: var(--ink-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
 
-    .dropzone span {
-      font-size: 0.74rem;
-      color: var(--ink-subtle);
+    .doc-upload-pill:hover {
+      background: #EFF6FF;
+      border-color: rgba(37, 99, 235, 0.34);
+      color: var(--cobalt);
     }
 
-    .file-pill {
+    .doc-file-strip {
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-top: 9px;
-      padding: 8px 11px;
-      border-radius: 8px;
-      background: var(--cobalt-soft);
-      border: 1px solid rgba(37, 99, 235, 0.2);
-      font-size: 0.79rem;
+      padding: 8px 22px;
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+      font-size: 0.78rem;
     }
 
-    .file-pill.show {
+    .doc-file-strip.show {
       display: flex;
     }
 
     .file-pill-name {
-      font-size: 0.76rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.77rem;
       font-weight: 600;
       color: var(--cobalt);
       white-space: nowrap;
@@ -2786,135 +2721,171 @@
       color: var(--ink-subtle);
       cursor: pointer;
       padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.8rem;
     }
 
     .btn-clear-file:hover {
       color: var(--status-high);
+      background: rgba(220, 38, 38, 0.08);
     }
 
-    .field-label {
+    .doc-company-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 0.77rem;
-      font-weight: 600;
-      color: var(--ink-secondary);
-      margin: 11px 0 5px;
-    }
-
-    .ws-input,
-    .ws-textarea,
-    .ws-select {
-      width: 100%;
+      gap: 12px;
+      padding: 11px 22px;
+      border-bottom: 1px solid #F1F5F9;
       background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      border-radius: 9px;
-      padding: 10px 12px;
-      font-size: 0.84rem;
-      color: var(--ink-primary);
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .ws-input:focus,
-    .ws-textarea:focus,
-    .ws-select:focus {
-      border-color: var(--cobalt);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    .doc-company-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #64748B;
+      flex-shrink: 0;
     }
 
-    .ws-textarea {
-      resize: vertical;
-      min-height: 112px;
-      line-height: 1.5;
-      font-size: 0.8rem;
-    }
-
-    .seg-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      background: #F1F5F9;
-      padding: 4px;
-      border-radius: 9px;
-      border: 1px solid #E2E8F0;
-      margin-bottom: 10px;
-    }
-
-    .seg-tab {
+    .doc-company-input {
+      flex: 1;
       border: none;
+      outline: none;
       background: transparent;
-      color: var(--ink-muted);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 7px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      padding: 2px 0;
     }
 
-    .seg-tab.active {
-      background: #FFFFFF;
-      color: var(--cobalt);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    .doc-company-input::placeholder {
+      color: #94A3B8;
+      font-weight: 400;
     }
 
-    .analyze-btn {
+    .doc-textarea {
+      flex: 1;
       width: 100%;
-      padding: 13px 20px;
-      font-size: 0.94rem;
+      min-height: 368px;
+      padding: 18px 22px;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font-size: 0.86rem;
+      line-height: 1.66;
+      color: var(--ink-primary);
     }
 
-    /* Results Column */
+    .doc-textarea::placeholder {
+      color: #94A3B8;
+    }
+
+    .doc-textarea-job {
+      min-height: 322px;
+    }
+
+    /* Grounded Bottom Action Bar */
+    .doc-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 13px 22px;
+      background: #F8FAFC;
+      border-top: 1px solid #E2E8F0;
+    }
+
+    .doc-counters {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.79rem;
+      font-weight: 500;
+      color: #64748B;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .doc-counter-sep {
+      width: 1px;
+      height: 13px;
+      background: #CBD5E1;
+    }
+
+    .doc-analyze-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 24px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.55);
+      transition: background 0.18s ease, transform 0.18s var(--ease-out-expo), box-shadow 0.2s ease;
+    }
+
+    .doc-analyze-btn:hover {
+      background: #1D4ED8;
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px -8px rgba(37, 99, 235, 0.62);
+    }
+
+    .doc-analyze-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .doc-analyze-btn:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Results Panel (Unified Editorial Report Sheet) */
     .results-panel {
       display: flex;
       flex-direction: column;
       gap: 20px;
     }
 
-    .empty-state,
-    .scanning-state {
-      min-height: 520px;
+    .editorial-loading-bar {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 36px 28px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 44px 30px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
 
     .empty-mark {
-      width: 68px;
-      height: 68px;
+      width: 60px;
+      height: 60px;
       border-radius: 16px;
       background: var(--cobalt-soft);
       border: 1px solid rgba(37, 99, 235, 0.18);
       display: grid;
       place-items: center;
-      margin-bottom: 18px;
-    }
-
-    .empty-state h3 {
-      font-size: 1.32rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .empty-state p {
-      color: var(--ink-muted);
-      max-width: 450px;
-      font-size: 0.9rem;
-      margin-bottom: 22px;
+      margin-bottom: 14px;
     }
 
     .scan-ring {
-      width: 68px;
-      height: 68px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       border: 3px solid rgba(37, 99, 235, 0.14);
       border-top-color: var(--cobalt);
       animation: spin 0.9s linear infinite;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     @keyframes spin {
@@ -2922,51 +2893,56 @@
     }
 
     .scan-status-text {
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       font-weight: 500;
       color: var(--cobalt);
       margin-top: 6px;
     }
 
-    /* 3 Animated Circular Percentage Ring Gauges (Workspace) */
+    /* 3 Animated Circular Percentage Ring Gauges (Editorial Hairline Band) */
     .gauges-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
+      border-bottom: 1px solid #E2E8F0;
     }
 
     .gauge-card {
-      padding: 22px 16px;
+      padding: 26px 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       position: relative;
+      border-right: 1px solid #E2E8F0;
+    }
+
+    .gauge-card:last-child {
+      border-right: none;
     }
 
     .gauge-svg-wrap {
       position: relative;
-      width: 112px;
-      height: 112px;
+      width: 108px;
+      height: 108px;
       margin-bottom: 12px;
     }
 
     .gauge-svg {
-      width: 112px;
-      height: 112px;
+      width: 108px;
+      height: 108px;
       transform: rotate(-90deg);
     }
 
     .gauge-track {
       fill: none;
       stroke: #E2E8F0;
-      stroke-width: 8;
+      stroke-width: 7.5;
     }
 
     .gauge-progress {
       fill: none;
       stroke: var(--cobalt);
-      stroke-width: 8;
+      stroke-width: 7.5;
       stroke-linecap: round;
       stroke-dasharray: 276.46;
       stroke-dashoffset: 276.46;
@@ -2979,7 +2955,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.56rem;
+      font-size: 1.52rem;
       font-weight: 800;
       letter-spacing: -0.03em;
       color: var(--ink-primary);
@@ -2987,8 +2963,9 @@
     }
 
     .gauge-title {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
+      color: var(--ink-primary);
       margin-bottom: 2px;
     }
 
@@ -2999,15 +2976,15 @@
 
     .score-delta-pop {
       position: absolute;
-      top: 12px;
-      right: 12px;
-      font-size: 0.74rem;
+      top: 14px;
+      right: 14px;
+      font-size: 0.72rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: #FFFFFF;
       background: var(--cobalt);
-      padding: 3px 8px;
-      border-radius: 6px;
+      padding: 2px 8px;
+      border-radius: 9999px;
       opacity: 0;
       transform: translateY(6px);
       transition: opacity 0.28s ease, transform 0.3s var(--ease-out-expo);
@@ -3018,11 +2995,23 @@
       transform: translateY(0);
     }
 
-    /* Company Intel & Missing Skills */
+    /* Company Intel & Missing Skills (Hairline Split Band) */
     .intel-skills-grid {
       display: grid;
       grid-template-columns: 1.25fr 0.75fr;
-      gap: 18px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .report-section {
+      padding: 22px 24px;
+    }
+
+    .report-section:first-child {
+      border-right: 1px solid #E2E8F0;
+    }
+
+    .report-lower {
+      padding: 20px 24px 24px;
     }
 
     .company-head {
@@ -3035,7 +3024,7 @@
     }
 
     .company-name-display {
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -3043,10 +3032,10 @@
     }
 
     .fairness-pill {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
     }
 
     .intel-list {
@@ -3060,13 +3049,13 @@
       display: flex;
       align-items: flex-start;
       gap: 9px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--ink-secondary);
       background: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      border: 1px solid #F1F5F9;
       border-radius: 10px;
       padding: 10px 12px;
-      line-height: 1.5;
+      line-height: 1.52;
     }
 
     .intel-bullet {
@@ -3094,8 +3083,8 @@
       color: var(--ink-muted);
       background: #F8FAFC;
       border: 1px solid #E2E8F0;
-      padding: 4px 9px;
-      border-radius: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
       transition: border-color 0.2s, color 0.2s;
     }
 
@@ -3119,8 +3108,8 @@
       color: #B91C1C;
       background: var(--status-high-bg);
       border: 1px solid rgba(220, 38, 38, 0.2);
-      padding: 5px 10px;
-      border-radius: 6px;
+      padding: 5px 11px;
+      border-radius: 9999px;
       cursor: pointer;
       transition: transform 0.18s ease, background 0.2s ease;
     }
@@ -3151,20 +3140,25 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 8px 14px;
-      border-radius: var(--radius-btn);
-      border: 1px solid #E2E8F0;
-      background: #F8FAFC;
+      padding: 7px 15px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--ink-muted);
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
+    .lower-tab-btn:hover {
+      color: var(--ink-primary);
+      background: #F8FAFC;
+    }
+
     .lower-tab-btn.active {
       background: var(--cobalt-soft);
-      border-color: rgba(37, 99, 235, 0.28);
+      border-color: rgba(37, 99, 235, 0.24);
       color: var(--cobalt);
     }
 
@@ -3182,15 +3176,16 @@
     }
 
     .btn-small {
-      padding: 6px 12px;
+      padding: 6px 13px;
       font-size: 0.78rem;
+      border-radius: 9999px;
     }
 
     /* Click-to-Fix Line Audit Split */
     .audit-split {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
-      gap: 16px;
+      gap: 18px;
       align-items: start;
     }
 
@@ -3361,65 +3356,8 @@
     }
 
     /* =========================================================================
-       6. MODALS & TOASTS
+       6. COMPACT TOASTS & RETRY ERROR CARDS
        ========================================================================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      background: rgba(15, 23, 42, 0.42);
-      backdrop-filter: blur(10px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 470px;
-      padding: 26px;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      border-radius: 16px;
-      box-shadow: 0 30px 70px -15px rgba(15, 23, 42, 0.26);
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .modal-close {
-      background: #F1F5F9;
-      border: 1px solid #E2E8F0;
-      color: var(--ink-muted);
-      width: 30px;
-      height: 30px;
-      border-radius: 7px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-    }
-
-    .modal-close:hover {
-      color: var(--ink-primary);
-      border-color: var(--cobalt-border);
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 9px;
-      margin-top: 20px;
-    }
-
     .toast-stack {
       position: fixed;
       bottom: 22px;
@@ -3429,25 +3367,98 @@
       flex-direction: column;
       gap: 9px;
       pointer-events: none;
+      max-width: 410px;
     }
 
     .toast {
       pointer-events: auto;
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       background: #0F172A;
       color: #FFFFFF;
       padding: 11px 15px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 0.83rem;
       font-weight: 500;
-      box-shadow: 0 14px 34px -8px rgba(15, 23, 42, 0.35);
+      line-height: 1.38;
+      box-shadow: 0 16px 38px -10px rgba(15, 23, 42, 0.34);
       animation: toastIn 0.28s var(--ease-out-expo) forwards;
     }
 
     .toast.error {
-      background: #991B1B;
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      border: 1px solid rgba(220, 38, 38, 0.24);
+      box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(220, 38, 38, 0.06);
+    }
+
+    .toast-msg {
+      flex: 1;
+      min-width: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .toast-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .toast-retry-btn {
+      padding: 6px 13px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .toast-retry-btn:hover {
+      background: #1D4ED8;
+    }
+
+    .toast-retry-btn:active {
+      transform: scale(0.96);
+    }
+
+    .toast-close-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--ink-subtle);
+      font-size: 0.95rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .toast-close-btn:hover {
+      background: rgba(15, 23, 42, 0.12);
+      color: var(--ink-primary);
+    }
+
+    .toast:not(.error) .toast-close-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .toast:not(.error) .toast-close-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
     }
 
     @keyframes toastIn {
@@ -3461,10 +3472,13 @@
     @media (max-width: 1080px) {
       .hero-grid,
       .sub-grid,
-      .workspace-shell,
       .intel-skills-grid,
       .audit-split {
         grid-template-columns: 1fr;
+      }
+      .report-section:first-child {
+        border-right: none;
+        border-bottom: 1px solid #E2E8F0;
       }
       .deck-slide {
         overflow-y: auto;
@@ -3477,8 +3491,19 @@
       .sub-card {
         min-height: auto;
       }
-      .input-stack {
-        position: static;
+    }
+
+    @media (max-width: 900px) {
+      .doc-split-grid {
+        grid-template-columns: 1fr;
+      }
+      .doc-pane:first-child {
+        border-right: none;
+        border-bottom: 1px solid #E2E8F0;
+      }
+      .doc-textarea,
+      .doc-textarea-job {
+        min-height: 220px;
       }
     }
 
@@ -3492,6 +3517,13 @@
       .gauges-grid,
       .compat-gauges {
         grid-template-columns: 1fr;
+      }
+      .gauge-card {
+        border-right: none;
+        border-bottom: 1px solid #E2E8F0;
+      }
+      .gauge-card:last-child {
+        border-bottom: none;
       }
       .bento-vision,
       .bento-about {
@@ -3538,33 +3570,19 @@
         gap: 16px;
       }
 
-      .ws-card {
-        padding: 16px;
-        border-radius: 14px;
-      }
-
       /* Thumb-friendly 44px minimum tap targets */
       .btn-primary,
       .btn-secondary,
       .btn-cobalt,
-      .seg-tab,
       .lower-tab-btn,
-      .analyze-btn,
       .btn-back,
-      .btn-apikey,
-      .ws-input,
-      .ws-select {
+      .doc-analyze-btn {
         min-height: 44px;
-      }
-
-      .dropzone {
-        padding: 20px 14px;
       }
 
       /* Sleek Horizontal Circular Gauge Cards on Portrait Mobile */
       .gauges-grid {
         grid-template-columns: 1fr;
-        gap: 12px;
       }
 
       .gauge-card {
@@ -3572,7 +3590,7 @@
         text-align: left;
         align-items: center;
         gap: 16px;
-        padding: 14px 16px;
+        padding: 16px 18px;
       }
 
       .gauge-svg-wrap,
@@ -3621,12 +3639,12 @@
       .toast-stack {
         left: 14px;
         right: 14px;
+        max-width: none;
         bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       }
 
       .toast {
         width: 100%;
-        justify-content: center;
       }
     }
   </style>
@@ -3654,6 +3672,72 @@
       </symbol>
     </defs>
   </svg>
+
+  <!-- =========================================================================
+       VIEW 2 (TOP OF BODY FOR FRAME-0 ANDROID BOOT): DYNAMIC MESH GRADIENT INTRO
+       ========================================================================= -->
+  <div id="tahoe-overlay" role="dialog" aria-modal="true" aria-label="Launching Resume Matcher">
+    <div class="tahoe-mesh" aria-hidden="true">
+      <div class="mesh-blob blob-violet"></div>
+      <div class="mesh-blob blob-blue"></div>
+      <div class="mesh-blob blob-cyan"></div>
+      <div class="mesh-blob blob-coral"></div>
+    </div>
+    <div class="tahoe-frost" aria-hidden="true"></div>
+
+    <div class="tahoe-stage">
+      <div class="tahoe-emblem" id="tahoe-emblem" aria-hidden="true">
+        <svg width="48" height="48"><use href="#rm-logo-glass" /></svg>
+      </div>
+
+      <div class="tahoe-wordmark" id="tahoe-wordmark">
+        <svg
+          class="calligraphy-svg"
+          viewBox="0 0 920 256"
+          fill="none"
+          shape-rendering="geometricPrecision"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-label="Resume"
+        >
+          <defs>
+            <linearGradient id="liquidGlassVec" x1="80" y1="36" x2="880" y2="210" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="48%" stop-color="#E0F2FE" />
+              <stop offset="100%" stop-color="#FFFFFF" />
+            </linearGradient>
+          </defs>
+
+          <path
+            id="resume-stroke-base"
+            class="calligraphy-stroke"
+            d="M 96 192 C 108 136 124 68 140 44 C 176 36 236 36 236 74 C 236 106 184 118 136 116 C 168 124 192 152 212 180 C 224 194 240 194 256 176 C 276 156 312 128 312 108 C 312 92 288 90 276 108 C 262 128 264 174 292 184 C 316 192 340 172 360 148 C 374 130 384 104 398 96 C 408 90 416 98 408 108 C 396 122 428 140 424 164 C 420 186 388 192 372 180 C 396 188 428 172 452 140 C 462 126 470 110 474 100 C 468 128 462 170 478 182 C 494 192 520 160 536 108 C 530 140 528 176 546 184 C 562 190 584 160 598 108 C 592 144 588 180 588 180 C 596 136 616 100 636 100 C 652 100 652 148 646 178 C 656 132 678 100 698 100 C 714 100 712 152 710 172 C 710 188 732 190 756 172 C 784 150 816 122 816 104 C 816 88 792 88 778 108 C 762 130 768 178 802 184 C 828 190 856 168 876 144"
+            stroke="rgba(255, 255, 255, 0.35)"
+            stroke-width="17"
+          />
+          <path
+            id="resume-stroke-main"
+            class="calligraphy-stroke"
+            d="M 96 192 C 108 136 124 68 140 44 C 176 36 236 36 236 74 C 236 106 184 118 136 116 C 168 124 192 152 212 180 C 224 194 240 194 256 176 C 276 156 312 128 312 108 C 312 92 288 90 276 108 C 262 128 264 174 292 184 C 316 192 340 172 360 148 C 374 130 384 104 398 96 C 408 90 416 98 408 108 C 396 122 428 140 424 164 C 420 186 388 192 372 180 C 396 188 428 172 452 140 C 462 126 470 110 474 100 C 468 128 462 170 478 182 C 494 192 520 160 536 108 C 530 140 528 176 546 184 C 562 190 584 160 598 108 C 592 144 588 180 588 180 C 596 136 616 100 636 100 C 652 100 652 148 646 178 C 656 132 678 100 698 100 C 714 100 712 152 710 172 C 710 188 732 190 756 172 C 784 150 816 122 816 104 C 816 88 792 88 778 108 C 762 130 768 178 802 184 C 828 190 856 168 876 144"
+            stroke="url(#liquidGlassVec)"
+            stroke-width="9.4"
+          />
+          <path
+            id="resume-stroke-spec"
+            class="calligraphy-stroke"
+            transform="translate(-1.8, -2.2)"
+            d="M 96 192 C 108 136 124 68 140 44 C 176 36 236 36 236 74 C 236 106 184 118 136 116 C 168 124 192 152 212 180 C 224 194 240 194 256 176 C 276 156 312 128 312 108 C 312 92 288 90 276 108 C 262 128 264 174 292 184 C 316 192 340 172 360 148 C 374 130 384 104 398 96 C 408 90 416 98 408 108 C 396 122 428 140 424 164 C 420 186 388 192 372 180 C 396 188 428 172 452 140 C 462 126 470 110 474 100 C 468 128 462 170 478 182 C 494 192 520 160 536 108 C 530 140 528 176 546 184 C 562 190 584 160 598 108 C 592 144 588 180 588 180 C 596 136 616 100 636 100 C 652 100 652 148 646 178 C 656 132 678 100 698 100 C 714 100 712 152 710 172 C 710 188 732 190 756 172 C 784 150 816 122 816 104 C 816 88 792 88 778 108 C 762 130 768 178 802 184 C 828 190 856 168 876 144"
+            stroke="rgba(255, 255, 255, 0.96)"
+            stroke-width="2"
+          />
+        </svg>
+
+        <div class="tahoe-matcher-sub" id="tahoe-matcher-sub">MATCHER</div>
+        <div class="tahoe-progress-line" id="tahoe-progress-line">
+          <div class="tahoe-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- =========================================================================
        FLOWING ELECTRIC COBALT & SKY-BLUE RIBBON CANVAS (LIGHT BACKGROUND)
@@ -3733,11 +3817,11 @@
                 </span>
                 <span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="20 6 9 17 4 12"/></svg>
-                  Live review grounding
+                  Live company review search
                 </span>
                 <span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="20 6 9 17 4 12"/></svg>
-                  Instant Demo Mode
+                  Actionable bullet rewrites
                 </span>
               </div>
             </div>
@@ -3763,7 +3847,7 @@
                       </svg>
                       <div class="mini-ring-center"><span id="hero-ats-val">0</span>%</div>
                     </div>
-                    <span class="hero-gauge-label">ATS Pass Rate</span>
+                    <span class="hero-gauge-label">Recruiter (AI) Hiring Chance</span>
                   </div>
 
                   <div class="hero-gauge-tile">
@@ -3774,7 +3858,7 @@
                       </svg>
                       <div class="mini-ring-center"><span id="hero-human-val">0</span>%</div>
                     </div>
-                    <span class="hero-gauge-label">Human Odds</span>
+                    <span class="hero-gauge-label">Recruiter (Human) Hiring Chance</span>
                   </div>
 
                   <div class="hero-gauge-tile">
@@ -3786,6 +3870,7 @@
                       <div class="mini-ring-center"><span id="hero-fairness-val">0</span>%</div>
                     </div>
                     <span class="hero-gauge-label">Company Fairness</span>
+                    <span class="hero-gauge-sub">How fair is this company?</span>
                   </div>
                 </div>
 
@@ -3852,7 +3937,7 @@
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                   Live Company Search
                 </strong>
-                <p>Gemini Google Search audits Glassdoor, Reddit &amp; local forums for culture and fairness signals.</p>
+                <p>Live web review search audits Glassdoor, Reddit &amp; local forums for culture and fairness signals.</p>
               </div>
 
               <div class="highlight-card">
@@ -3967,7 +4052,7 @@
       </section>
 
       <!-- =====================================================================
-           SLIDE 3: DEDICATED SUBSCRIPTION PAGE (GEMINI / CLAUDE STYLE, 100vh)
+           SLIDE 3: DEDICATED SUBSCRIPTION PAGE (100vh)
            ===================================================================== -->
       <section id="pricing" class="deck-slide" data-slide="3">
         <div class="container">
@@ -4000,11 +4085,11 @@
                 <div class="sub-divider"></div>
                 <ul class="sub-checklist">
                   <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>In-browser .PDF &amp; .DOCX resume parsing</li>
-                  <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>ATS Pass Rate &amp; Human Reply Odds gauges</li>
+                  <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>Recruiter (AI) &amp; Human Hiring Chance gauges</li>
                   <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>Missing skill gap extraction from any job post</li>
                   <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>LinkedIn Job PDF &amp; Reddit thread support</li>
-                  <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>Instant Demo Mode with realistic sample scan</li>
-                  <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>Bring-your-own Gemini API key for live search</li>
+                  <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>Click-to-Fix line-by-line bullet rewrites</li>
+                  <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>Live company fairness &amp; interview review search</li>
                 </ul>
               </div>
               <button type="button" class="btn-secondary launch-trigger" style="width:100%;">Get Started Free</button>
@@ -4017,7 +4102,7 @@
                   <div class="sub-name">Pro Career</div>
                   <span class="recommended-pill">Recommended</span>
                 </div>
-                <p class="sub-desc">Zero-config hosted AI and deep employer fairness intelligence for active job seekers.</p>
+                <p class="sub-desc">Zero-config hosted analysis and deep employer fairness intelligence for active job seekers.</p>
                 <div class="sub-price-wrap">
                   <span class="sub-price" id="pro-price-val">$9</span>
                   <span class="sub-period">/ month</span>
@@ -4025,8 +4110,8 @@
                 <div class="sub-billing-note" id="pro-billing-note">Billed monthly, cancel anytime</div>
                 <div class="sub-divider"></div>
                 <ul class="sub-checklist">
-                  <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>Everything in Student Free, zero API setup</li>
-                  <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>Hosted Gemini 2.5 Flash + Google Search Grounding</li>
+                  <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>Everything in Student Free with higher limits</li>
+                  <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>Priority AI resume matching &amp; live review search</li>
                   <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>Unlimited Company Fairness &amp; culture reports</li>
                   <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>Full Click-to-Fix line rewrites &amp; live score boost</li>
                   <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>Tailored 3-sentence Recruiter Outreach notes</li>
@@ -4078,12 +4163,12 @@
             <div class="faq-list reveal-seq" style="--rev-delay: 0.42s;">
               <div class="glass-card faq-item open">
                 <button type="button" class="faq-trigger" aria-expanded="true">
-                  <span>How does ATS scoring differ from Human Reply Odds?</span>
+                  <span>How does Recruiter (AI) Hiring Chance differ from Human Hiring Chance?</span>
                   <span class="faq-icon">+</span>
                 </button>
                 <div class="faq-body">
                   <div class="faq-body-inner">
-                    <p>ATS Pass Rate measures keyword coverage, hard-skill alignment, and parser readability that automated screening tools filter on. Human Reply Odds evaluates quantified impact, ownership language, and narrative clarity during a recruiter’s 15-second scan.</p>
+                    <p>Recruiter (AI) Hiring Chance measures keyword coverage, hard-skill alignment, and parser readability that automated screening tools filter on. Recruiter (Human) Hiring Chance evaluates quantified impact, ownership language, and narrative clarity during a recruiter’s 15-second scan.</p>
                   </div>
                 </div>
               </div>
@@ -4095,7 +4180,7 @@
                 </button>
                 <div class="faq-body">
                   <div class="faq-body-inner">
-                    <p>When your Gemini API key is connected, live Google Search Grounding queries public reviews across Glassdoor, Reddit, and local engineering communities for the target company—highlighting interview rigor, transparency, and any recurring reports of referral bias or favoritism.</p>
+                    <p>Our live web search engine queries public reviews across Glassdoor, Reddit, and local engineering communities for the target company—highlighting interview rigor, transparency, and any recurring reports of referral bias or favoritism.</p>
                   </div>
                 </div>
               </div>
@@ -4107,19 +4192,19 @@
                 </button>
                 <div class="faq-body">
                   <div class="faq-body-inner">
-                    <p>Never. Both your CV (.pdf or .docx) and LinkedIn Job PDFs are parsed locally inside your browser using pdf.js and mammoth.js. Your Gemini API key is stored only in your browser’s localStorage and calls Google’s API directly.</p>
+                    <p>Never. Both your CV (.pdf or .docx) and LinkedIn Job PDFs are parsed locally inside your browser before text analysis—your original document files are never stored on external servers.</p>
                   </div>
                 </div>
               </div>
 
               <div class="glass-card faq-item">
                 <button type="button" class="faq-trigger" aria-expanded="false">
-                  <span>Can I test the full interactive dashboard without an API key?</span>
+                  <span>Do I need to configure anything or create an account to start?</span>
                   <span class="faq-icon">+</span>
                 </button>
                 <div class="faq-body">
                   <div class="faq-body-inner">
-                    <p>Yes. Toggle Demo Mode inside the Matcher Workspace to immediately load a realistic software engineer CV and Pakistani tech job post, run a compatibility scan, apply live Click-to-Fix rewrites, and copy the generated recruiter outreach message.</p>
+                    <p>No setup required. Open Resume Matcher, upload or paste your CV alongside any job posting, and get instant match scores, company fairness notes, line-by-line rewrites, and a tailored recruiter message.</p>
                   </div>
                 </div>
               </div>
@@ -4131,7 +4216,7 @@
                 </button>
                 <div class="faq-body">
                   <div class="faq-body-inner">
-                    <p>You can paste any raw job description or Reddit hiring thread directly, or switch to the Upload Job PDF tab to drop in a LinkedIn “Save to PDF” job listing for automatic extraction.</p>
+                    <p>You can paste any raw job description or Reddit hiring thread directly, or upload a LinkedIn “Save to PDF” job listing for automatic extraction.</p>
                   </div>
                 </div>
               </div>
@@ -4143,7 +4228,7 @@
               <svg width="24" height="24" aria-hidden="true"><use href="#rm-logo-mark" /></svg>
               <span>Resume Matcher</span>
             </div>
-            <span>Client-side PDF &amp; DOCX parsing · Live Google Search grounding · Merit-first hiring</span>
+            <span>Client-side PDF &amp; DOCX parsing · Live company review search · Merit-first hiring</span>
           </footer>
         </div>
       </section>
@@ -4151,73 +4236,7 @@
   </div>
 
   <!-- =========================================================================
-       VIEW 2: DYNAMIC APPLE MESH GRADIENT + SHARP VECTOR LIQUID-GLASS (~6.8s)
-       ========================================================================= -->
-  <div id="tahoe-overlay" role="dialog" aria-modal="true" aria-label="Launching Resume Matcher">
-    <div class="tahoe-mesh" aria-hidden="true">
-      <div class="mesh-blob blob-violet"></div>
-      <div class="mesh-blob blob-blue"></div>
-      <div class="mesh-blob blob-cyan"></div>
-      <div class="mesh-blob blob-coral"></div>
-    </div>
-    <div class="tahoe-frost" aria-hidden="true"></div>
-
-    <div class="tahoe-stage">
-      <div class="tahoe-emblem" id="tahoe-emblem" aria-hidden="true">
-        <svg width="48" height="48"><use href="#rm-logo-glass" /></svg>
-      </div>
-
-      <div class="tahoe-wordmark" id="tahoe-wordmark">
-        <svg
-          class="calligraphy-svg"
-          viewBox="0 0 920 256"
-          fill="none"
-          shape-rendering="geometricPrecision"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-label="Resume"
-        >
-          <defs>
-            <linearGradient id="liquidGlassVec" x1="80" y1="36" x2="880" y2="210" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FFFFFF" />
-              <stop offset="48%" stop-color="#E0F2FE" />
-              <stop offset="100%" stop-color="#FFFFFF" />
-            </linearGradient>
-          </defs>
-
-          <path
-            id="resume-stroke-base"
-            class="calligraphy-stroke"
-            d="M 96 192 C 108 136 124 68 140 44 C 176 36 236 36 236 74 C 236 106 184 118 136 116 C 168 124 192 152 212 180 C 224 194 240 194 256 176 C 276 156 312 128 312 108 C 312 92 288 90 276 108 C 262 128 264 174 292 184 C 316 192 340 172 360 148 C 374 130 384 104 398 96 C 408 90 416 98 408 108 C 396 122 428 140 424 164 C 420 186 388 192 372 180 C 396 188 428 172 452 140 C 462 126 470 110 474 100 C 468 128 462 170 478 182 C 494 192 520 160 536 108 C 530 140 528 176 546 184 C 562 190 584 160 598 108 C 592 144 588 180 588 180 C 596 136 616 100 636 100 C 652 100 652 148 646 178 C 656 132 678 100 698 100 C 714 100 712 152 710 172 C 710 188 732 190 756 172 C 784 150 816 122 816 104 C 816 88 792 88 778 108 C 762 130 768 178 802 184 C 828 190 856 168 876 144"
-            stroke="rgba(255, 255, 255, 0.35)"
-            stroke-width="17"
-          />
-          <path
-            id="resume-stroke-main"
-            class="calligraphy-stroke"
-            d="M 96 192 C 108 136 124 68 140 44 C 176 36 236 36 236 74 C 236 106 184 118 136 116 C 168 124 192 152 212 180 C 224 194 240 194 256 176 C 276 156 312 128 312 108 C 312 92 288 90 276 108 C 262 128 264 174 292 184 C 316 192 340 172 360 148 C 374 130 384 104 398 96 C 408 90 416 98 408 108 C 396 122 428 140 424 164 C 420 186 388 192 372 180 C 396 188 428 172 452 140 C 462 126 470 110 474 100 C 468 128 462 170 478 182 C 494 192 520 160 536 108 C 530 140 528 176 546 184 C 562 190 584 160 598 108 C 592 144 588 180 588 180 C 596 136 616 100 636 100 C 652 100 652 148 646 178 C 656 132 678 100 698 100 C 714 100 712 152 710 172 C 710 188 732 190 756 172 C 784 150 816 122 816 104 C 816 88 792 88 778 108 C 762 130 768 178 802 184 C 828 190 856 168 876 144"
-            stroke="url(#liquidGlassVec)"
-            stroke-width="9.4"
-          />
-          <path
-            id="resume-stroke-spec"
-            class="calligraphy-stroke"
-            transform="translate(-1.8, -2.2)"
-            d="M 96 192 C 108 136 124 68 140 44 C 176 36 236 36 236 74 C 236 106 184 118 136 116 C 168 124 192 152 212 180 C 224 194 240 194 256 176 C 276 156 312 128 312 108 C 312 92 288 90 276 108 C 262 128 264 174 292 184 C 316 192 340 172 360 148 C 374 130 384 104 398 96 C 408 90 416 98 408 108 C 396 122 428 140 424 164 C 420 186 388 192 372 180 C 396 188 428 172 452 140 C 462 126 470 110 474 100 C 468 128 462 170 478 182 C 494 192 520 160 536 108 C 530 140 528 176 546 184 C 562 190 584 160 598 108 C 592 144 588 180 588 180 C 596 136 616 100 636 100 C 652 100 652 148 646 178 C 656 132 678 100 698 100 C 714 100 712 152 710 172 C 710 188 732 190 756 172 C 784 150 816 122 816 104 C 816 88 792 88 778 108 C 762 130 768 178 802 184 C 828 190 856 168 876 144"
-            stroke="rgba(255, 255, 255, 0.96)"
-            stroke-width="2"
-          />
-        </svg>
-
-        <div class="tahoe-matcher-sub" id="tahoe-matcher-sub">MATCHER</div>
-        <div class="tahoe-progress-line" id="tahoe-progress-line">
-          <div class="tahoe-progress-fill"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       VIEW 3: LIGHT-MODE MATCHER WORKSPACE
+       VIEW 3: EDITORIAL LIGHT-MODE DESKTOP WORKSPACE (LINEAR / NOTION / APPLE)
        ========================================================================= -->
   <div id="view-workspace" class="hidden-view">
     <div class="workspace-doodle-bg" aria-hidden="true"></div>
@@ -4226,166 +4245,120 @@
       <div class="workspace-topbar-inner">
         <div class="topbar-left">
           <button type="button" class="btn-back" id="back-home-btn">
-            <span aria-hidden="true">←</span> Back to Home
+            <span aria-hidden="true">←</span> Home
           </button>
           <span class="topbar-divider" aria-hidden="true"></span>
           <div class="brand-lockup" style="cursor:default;">
-            <svg width="26" height="26" aria-hidden="true"><use href="#rm-logo-mark" /></svg>
+            <svg width="24" height="24" aria-hidden="true"><use href="#rm-logo-mark" /></svg>
             <span>Resume Matcher</span>
           </div>
         </div>
 
         <div class="topbar-right">
-          <!-- Web Mode Controls -->
-          <div class="web-topbar-controls" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-            <span class="mode-badge" id="engine-mode-badge">
-              <span id="engine-mode-label">Demo mode</span>
-            </span>
-
-            <label class="toggle-control" title="Pre-load sample CV and Pakistani tech company job post">
-              <span>Demo Mode</span>
-              <input type="checkbox" id="demo-mode-toggle" />
-              <span class="toggle-switch"></span>
-            </label>
-
-            <button type="button" class="btn-apikey" id="open-apikey-btn">
-              <span class="key-status-dot" id="key-status-dot"></span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-              <span>Gemini API Key</span>
-            </button>
-          </div>
+          <button type="button" class="topbar-clear-btn" id="workspace-clear-btn" title="Clear workspace">
+            Clear All
+          </button>
         </div>
       </div>
     </header>
 
     <main class="workspace-shell">
-      <!-- LEFT: Dual Input Panel -->
-      <aside class="input-stack" aria-label="Resume and Job Inputs">
-        <section class="ws-card">
-          <div class="card-head">
-            <h2 class="card-title">
-              <span class="step-num">1</span>
-              Upload your CV
-            </h2>
-            <span class="card-sub-caption">PDF, DOCX, or paste</span>
-          </div>
-
-          <div class="dropzone" id="cv-dropzone">
-            <input type="file" id="cv-file-input" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" aria-label="Upload CV file" />
-            <div class="dropzone-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <!-- OPEN TWO-COLUMN SPLIT DOCUMENT EDITOR SHEET -->
+      <section class="editorial-sheet" aria-label="Resume and Job Document Workspace">
+        <div class="doc-split-grid">
+          <!-- LEFT COLUMN: YOUR RESUME -->
+          <div class="doc-pane" id="cv-dropzone">
+            <div class="doc-pane-head">
+              <h2 class="doc-pane-title">Your Resume</h2>
+              <div class="doc-upload-group">
+                <span class="doc-upload-hint">PDF / DOCX</span>
+                <input type="file" id="cv-file-input" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none;" aria-label="Upload CV file" />
+                <button type="button" class="doc-upload-pill" id="cv-upload-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Upload CV</span>
+                </button>
+              </div>
             </div>
-            <p>Drop your CV here or click to browse</p>
-            <span>Parsed privately in-browser via pdf.js &amp; mammoth.js</span>
-          </div>
 
-          <div class="file-pill" id="cv-file-pill">
-            <span class="file-pill-name" id="cv-file-name">resume.pdf</span>
-            <button type="button" class="btn-clear-file" id="cv-file-clear" title="Remove file">✕</button>
-          </div>
+            <div class="doc-file-strip" id="cv-file-pill">
+              <span class="file-pill-name" id="cv-file-name">resume.pdf</span>
+              <button type="button" class="btn-clear-file" id="cv-file-clear" title="Remove file" aria-label="Remove CV file">×</button>
+            </div>
 
-          <label class="field-label" for="cv-textarea">
-            <span>CV text (extracted or quick paste)</span>
-            <span class="tabular" style="color:var(--ink-subtle); font-weight:500;" id="cv-line-count">0 lines</span>
-          </label>
-          <textarea
-            id="cv-textarea"
-            class="ws-textarea"
-            placeholder="Upload a .pdf / .docx above or paste your resume text line-by-line here..."
-          ></textarea>
-        </section>
-
-        <section class="ws-card">
-          <div class="card-head">
-            <h2 class="card-title">
-              <span class="step-num">2</span>
-              Job details &amp; company
-            </h2>
-            <span class="card-sub-caption">Role &amp; culture</span>
-          </div>
-
-          <div class="seg-tabs" role="tablist">
-            <button type="button" class="seg-tab active" data-job-tab="paste" role="tab" aria-selected="true">Paste Text / Reddit</button>
-            <button type="button" class="seg-tab" data-job-tab="pdf" role="tab" aria-selected="false">Upload Job PDF</button>
-          </div>
-
-          <label class="field-label" for="company-input" style="margin-top:2px;">
-            <span>Target company name</span>
-            <span style="color:var(--cobalt); font-weight:600; font-size:0.72rem;">Live review search</span>
-          </label>
-          <input
-            type="text"
-            id="company-input"
-            class="ws-input"
-            placeholder="e.g. SadaPay, Systems Limited, Arbisoft, Stripe..."
-            style="margin-bottom:9px;"
-          />
-
-          <div id="job-tab-paste">
-            <label class="field-label" for="job-textarea" style="margin-top:2px;">
-              <span>Job description or Reddit thread</span>
-              <span class="tabular" style="color:var(--ink-subtle); font-weight:500;" id="job-word-count">0 words</span>
-            </label>
             <textarea
-              id="job-textarea"
-              class="ws-textarea"
-              placeholder="Paste the full job requirements, responsibilities, or Reddit hiring post..."
+              id="cv-textarea"
+              class="doc-textarea"
+              placeholder="Paste your resume text here, click Upload CV, or drag and drop a PDF / DOCX file directly onto this pane..."
+              aria-label="Your Resume text"
             ></textarea>
           </div>
 
-          <div id="job-tab-pdf" class="hidden-view">
-            <div class="dropzone" id="job-dropzone">
-              <input type="file" id="job-file-input" accept=".pdf,.txt,application/pdf,text/plain" aria-label="Upload LinkedIn Job PDF" />
-              <div class="dropzone-icon">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <!-- RIGHT COLUMN: JOB DETAILS -->
+          <div class="doc-pane" id="job-dropzone">
+            <div class="doc-pane-head">
+              <h2 class="doc-pane-title">Job Details</h2>
+              <div class="doc-upload-group">
+                <input type="file" id="job-file-input" accept=".pdf,.txt,application/pdf,text/plain" style="display:none;" aria-label="Upload LinkedIn Job PDF" />
+                <button type="button" class="doc-upload-pill" id="job-upload-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  <span>Upload Job PDF</span>
+                </button>
               </div>
-              <p>Upload LinkedIn “Save to PDF” Job Posting</p>
-              <span>Extracts role requirements automatically via pdf.js</span>
             </div>
 
-            <div class="file-pill" id="job-file-pill">
+            <div class="doc-file-strip" id="job-file-pill">
               <span class="file-pill-name" id="job-file-name">job_post.pdf</span>
-              <button type="button" class="btn-clear-file" id="job-file-clear" title="Remove job PDF">✕</button>
+              <button type="button" class="btn-clear-file" id="job-file-clear" title="Remove job PDF" aria-label="Remove job PDF">×</button>
             </div>
-          </div>
-        </section>
 
-        <button type="button" class="btn-primary analyze-btn" id="analyze-btn">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Analyze Compatibility</span>
-        </button>
-      </aside>
+            <div class="doc-company-row">
+              <label class="doc-company-label" for="company-input">Company</label>
+              <input
+                type="text"
+                id="company-input"
+                class="doc-company-input"
+                placeholder="e.g. SadaPay, Systems Limited, Arbisoft, Stripe..."
+              />
+            </div>
 
-      <!-- RIGHT: Interactive Results Dashboard -->
-      <section class="results-panel" aria-label="Compatibility Analysis Results">
-        <div class="ws-card empty-state" id="results-empty">
-          <div class="empty-mark">
-            <svg width="34" height="34" aria-hidden="true"><use href="#rm-logo-mark" /></svg>
-          </div>
-          <h3>Ready to benchmark your application</h3>
-          <p>
-            Upload your CV and paste a job post on the left—or run <strong>Demo Mode</strong> right now to explore ATS scoring, live company fairness intel, and Click-to-Fix rewrites.
-          </p>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-            <button type="button" class="btn-primary" id="quick-demo-run-btn">
-              Run Instant Demo Scan →
-            </button>
-            <button type="button" class="btn-secondary" id="empty-apikey-btn">
-              Configure Gemini API Key
-            </button>
+            <textarea
+              id="job-textarea"
+              class="doc-textarea doc-textarea-job"
+              placeholder="Paste the job description, requirements, or Reddit hiring thread—or drag and drop a LinkedIn Job PDF here..."
+              aria-label="Job Description text"
+            ></textarea>
           </div>
         </div>
 
-        <div class="ws-card scanning-state hidden-view" id="results-loading">
+        <!-- GROUNDED BOTTOM ACTION BAR -->
+        <div class="doc-action-bar">
+          <div class="doc-counters">
+            <span>Resume: <strong id="cv-line-count" style="color:var(--ink-secondary); font-weight:600;">0 lines</strong> · <span id="cv-word-count">0 words</span></span>
+            <span class="doc-counter-sep" aria-hidden="true"></span>
+            <span>Job: <strong id="job-word-count" style="color:var(--ink-secondary); font-weight:600;">0 words</strong> · <span id="job-char-count">0 chars</span></span>
+          </div>
+
+          <button type="button" class="doc-analyze-btn" id="analyze-btn">
+            <span>Analyze Match</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE RESULTS WORKSPACE -->
+      <section class="results-panel" id="desktop-results-anchor" aria-label="Compatibility Analysis Results">
+        <div id="results-empty" class="hidden-view"></div>
+
+        <div class="editorial-loading-bar hidden-view" id="results-loading">
           <div class="scan-ring"></div>
-          <h3 id="scan-headline">Analyzing compatibility...</h3>
-          <p class="scan-status-text" id="scan-stage-label">Extracting CV impact statements...</p>
+          <h3 id="scan-headline" style="font-size:1.12rem; font-weight:700; letter-spacing:-0.02em;">Analyzing your resume...</h3>
+          <p class="scan-status-text" id="scan-stage-label">Comparing skills &amp; requirements...</p>
         </div>
 
-        <div id="results-dashboard" class="hidden-view" style="display:flex; flex-direction:column; gap:20px;">
+        <div id="results-dashboard" class="editorial-sheet hidden-view">
           <!-- 3 Circular Animated Percentage Ring Gauges -->
           <div class="gauges-grid">
-            <div class="ws-card gauge-card">
+            <div class="gauge-card">
               <span class="score-delta-pop" id="delta-ats">+0%</span>
               <div class="gauge-svg-wrap">
                 <svg class="gauge-svg" viewBox="0 0 100 100">
@@ -4395,12 +4368,12 @@
                 <div class="gauge-center"><span id="score-ats">0</span>%</div>
               </div>
               <div class="gauge-copy">
-                <div class="gauge-title">ATS Pass Rate</div>
-                <div class="gauge-sub">Keyword &amp; parser match</div>
+                <div class="gauge-title">Recruiter (AI) Hiring Chance</div>
+                <div class="gauge-sub">Automated screening match</div>
               </div>
             </div>
 
-            <div class="ws-card gauge-card">
+            <div class="gauge-card">
               <span class="score-delta-pop" id="delta-human">+0%</span>
               <div class="gauge-svg-wrap">
                 <svg class="gauge-svg" viewBox="0 0 100 100">
@@ -4410,12 +4383,12 @@
                 <div class="gauge-center"><span id="score-human">0</span>%</div>
               </div>
               <div class="gauge-copy">
-                <div class="gauge-title">Human Reply Odds</div>
-                <div class="gauge-sub">Recruiter 15-sec scan</div>
+                <div class="gauge-title">Recruiter (Human) Hiring Chance</div>
+                <div class="gauge-sub">Recruiter 15-sec review</div>
               </div>
             </div>
 
-            <div class="ws-card gauge-card">
+            <div class="gauge-card">
               <div class="gauge-svg-wrap">
                 <svg class="gauge-svg" viewBox="0 0 100 100">
                   <circle class="gauge-track" cx="50" cy="50" r="44"></circle>
@@ -4425,28 +4398,28 @@
               </div>
               <div class="gauge-copy">
                 <div class="gauge-title">Company Fairness</div>
-                <div class="gauge-sub">Culture &amp; merit signals</div>
+                <div class="gauge-sub">How fair is this company?</div>
               </div>
             </div>
           </div>
 
-          <!-- Company Intel + Missing Skills -->
+          <!-- Company Intel + Missing Skills (Hairline Split Band) -->
           <div class="intel-skills-grid">
-            <div class="ws-card">
+            <div class="report-section">
               <div class="company-head">
                 <div class="company-name-display">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                   <span id="intel-company-name">Company Intel</span>
                 </div>
-                <span class="fairness-pill" id="intel-fairness-badge">High Fairness</span>
+                <span class="fairness-pill" id="intel-fairness-badge">High fairness</span>
               </div>
               <ul class="intel-list" id="intel-notes-list"></ul>
               <div class="grounding-sources" id="grounding-sources"></div>
             </div>
 
-            <div class="ws-card">
-              <div class="card-head" style="margin-bottom:8px;">
-                <h3 class="card-title" style="font-size:0.94rem;">Missing skills</h3>
+            <div class="report-section">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <h3 style="font-size:0.94rem; font-weight:700; color:var(--ink-primary);">Missing skills</h3>
                 <span class="tabular" id="missing-count" style="font-size:0.78rem; font-weight:600; color:#DC2626;">0 gaps</span>
               </div>
               <p style="font-size:0.79rem; color:var(--ink-subtle); margin-bottom:10px;">
@@ -4456,8 +4429,8 @@
             </div>
           </div>
 
-          <!-- Interactive Lower Card: Click-to-Fix & Outreach -->
-          <div class="ws-card">
+          <!-- Interactive Lower Section: Click-to-Fix & Outreach -->
+          <div class="report-lower">
             <div class="lower-tabs-bar">
               <div class="lower-tab-btns" role="tablist">
                 <button type="button" class="lower-tab-btn active" data-result-tab="audit" role="tab" aria-selected="true">
@@ -4483,7 +4456,7 @@
               <div class="inspector-card" id="line-inspector">
                 <div class="inspector-head">
                   <span id="insp-severity" style="font-size:0.8rem; font-weight:700;">Select a highlighted line</span>
-                  <span class="boost-tag" id="insp-boost">+0% ATS</span>
+                  <span class="boost-tag" id="insp-boost">+0% Match</span>
                 </div>
 
                 <div class="inspector-box box-original">
@@ -4502,10 +4475,10 @@
                 </div>
 
                 <div style="display:flex; gap:8px;">
-                  <button type="button" class="btn-cobalt" id="apply-rewrite-btn" style="flex:1; padding:10px 14px;">
+                  <button type="button" class="btn-cobalt" id="apply-rewrite-btn" style="flex:1; padding:10px 14px; border-radius:9999px;">
                     Apply Rewrite
                   </button>
-                  <button type="button" class="btn-secondary hidden-view" id="revert-rewrite-btn" style="padding:10px 12px;">
+                  <button type="button" class="btn-secondary hidden-view" id="revert-rewrite-btn" style="padding:10px 14px; border-radius:9999px;">
                     Revert
                   </button>
                 </div>
@@ -4523,7 +4496,7 @@
                 </div>
                 <div class="outreach-text" id="outreach-message-text"></div>
                 <div style="display:flex; gap:10px; align-items:center;">
-                  <button type="button" class="btn-primary" id="copy-outreach-btn" style="padding:10px 18px;">
+                  <button type="button" class="btn-primary" id="copy-outreach-btn" style="padding:10px 18px; border-radius:9999px;">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     <span>Copy Message</span>
                   </button>
@@ -4557,20 +4530,20 @@
           id="guest-avatar-btn"
           aria-haspopup="true"
           aria-expanded="false"
-          aria-label="Guest profile and app settings"
+          aria-label="Guest profile menu"
         >
-          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <circle cx="18" cy="14" r="5.6" fill="#64748B" />
-            <path d="M7.5 31.5C8.6 25.4 12.8 22 18 22C23.2 22 27.4 25.4 28.5 31.5" fill="#64748B" />
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="8.5" r="3.5" fill="#64748B" />
+            <path d="M5 20.5c0-3.5 3.1-6 7-6s7 2.5 7 6" fill="#64748B" />
           </svg>
         </button>
 
         <div class="guest-popover" id="guest-popover" role="menu" aria-label="Guest profile menu">
           <div class="guest-popover-head">
             <div class="guest-popover-avatar" aria-hidden="true">
-              <svg width="38" height="38" viewBox="0 0 36 36" fill="none">
-                <circle cx="18" cy="14" r="5.6" fill="#64748B" />
-                <path d="M7.5 31.5C8.6 25.4 12.8 22 18 22C23.2 22 27.4 25.4 28.5 31.5" fill="#64748B" />
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="8.5" r="3.5" fill="#64748B" />
+                <path d="M5 20.5c0-3.5 3.1-6 7-6s7 2.5 7 6" fill="#64748B" />
               </svg>
             </div>
             <div>
@@ -4579,25 +4552,8 @@
             </div>
           </div>
 
-          <label class="guest-popover-row" for="guest-demo-toggle" style="cursor:pointer;">
-            <span>Demo Mode</span>
-            <span class="toggle-control" style="padding:0; border:none; background:transparent;">
-              <input type="checkbox" id="guest-demo-toggle" />
-              <span class="toggle-switch"></span>
-            </span>
-          </label>
-
-          <button type="button" class="guest-popover-row" id="guest-apikey-btn" role="menuitem">
-            <span style="display:inline-flex; align-items:center; gap:8px;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-              Gemini API Key
-            </span>
-            <span class="key-status-dot" id="guest-key-status-dot"></span>
-          </button>
-
           <div class="guest-popover-foot">
-            <span>Active engine</span>
-            <strong id="guest-mode-label" style="color:var(--cobalt);">Demo mode</strong>
+            Resumes are parsed privately on your device. No account required.
           </div>
         </div>
       </div>
@@ -4610,7 +4566,6 @@
       <section class="mob-tab-panel active" id="mob-panel-scan" data-mob-panel="scan">
         <div class="mob-page-head">
           <h1 class="mob-page-title">Scan Match</h1>
-          <span class="mob-mode-pill demo" id="mob-mode-pill">Demo mode</span>
         </div>
 
         <!-- CV Card (No Giant Dashed Dropzone) -->
@@ -4705,15 +4660,15 @@
             <svg width="28" height="28" aria-hidden="true"><use href="#rm-logo-mark" /></svg>
           </div>
           <h3>No scan results yet</h3>
-          <p>Run a scan from the Scan tab—or launch our built-in Demo Mode sample right now.</p>
-          <button type="button" class="pill-btn pill-btn-primary" id="mob-quick-demo-btn">Run Demo Scan →</button>
+          <p>Upload or paste your resume and job details in the Scan tab to generate your match report.</p>
+          <button type="button" class="pill-btn pill-btn-primary" data-mob-jump="scan">Go to Scan</button>
         </div>
 
         <!-- Scanning State -->
         <div class="mob-card mob-empty-card hidden-view" id="mob-scores-loading" style="padding:48px 22px;">
           <div class="scan-ring" style="width:56px;height:56px;margin-bottom:10px;"></div>
-          <h3 id="mob-scan-title">Analyzing compatibility...</h3>
-          <p id="mob-scan-stage" style="color:var(--cobalt); font-weight:500;">Parsing CV impact statements...</p>
+          <h3 id="mob-scan-title">Analyzing your resume...</h3>
+          <p id="mob-scan-stage" style="color:var(--cobalt); font-weight:500;">Comparing skills &amp; requirements...</p>
         </div>
 
         <!-- Live Results -->
@@ -4730,7 +4685,7 @@
                   </svg>
                   <div class="mob-ring-val"><span id="mob-val-ats">0</span>%</div>
                 </div>
-                <span class="mob-gauge-label">ATS Pass</span>
+                <span class="mob-gauge-label">Recruiter (AI) Hiring Chance</span>
               </div>
 
               <div class="mob-gauge-cell">
@@ -4742,7 +4697,7 @@
                   </svg>
                   <div class="mob-ring-val"><span id="mob-val-human">0</span>%</div>
                 </div>
-                <span class="mob-gauge-label">Human Odds</span>
+                <span class="mob-gauge-label">Recruiter (Human) Hiring Chance</span>
               </div>
 
               <div class="mob-gauge-cell">
@@ -4753,7 +4708,8 @@
                   </svg>
                   <div class="mob-ring-val"><span id="mob-val-fairness">0</span>%</div>
                 </div>
-                <span class="mob-gauge-label">Fairness</span>
+                <span class="mob-gauge-label">Company Fairness</span>
+                <span class="mob-gauge-sub">How fair is this company?</span>
               </div>
             </div>
           </div>
@@ -4801,7 +4757,7 @@
         <div id="mob-fix-ready" class="hidden-view" style="display:flex; flex-direction:column; gap:12px;">
           <div class="mob-fix-summary">
             <div style="display:flex; align-items:center; gap:8px;">
-              <span class="mob-mode-pill" id="mob-live-ats-pill">ATS 69%</span>
+              <span class="mob-mode-pill" id="mob-live-ats-pill">AI Chance 69%</span>
               <span class="tabular" id="mob-fix-progress" style="font-size:0.78rem; font-weight:600; color:var(--ink-subtle);">0 / 0 fixed</span>
             </div>
             <button type="button" class="pill-btn pill-btn-soft pill-btn-sm" id="mob-apply-all-btn">Apply All</button>
@@ -4876,39 +4832,6 @@
     </nav>
   </div>
 
-  <!-- =========================================================================
-       GEMINI API KEY SETTINGS MODAL
-       ========================================================================= -->
-  <div class="modal-backdrop" id="apikey-modal" role="dialog" aria-modal="true" aria-labelledby="apikey-modal-title">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="apikey-modal-title" style="font-size:1.1rem; font-weight:700;">Gemini API Settings</h3>
-        <button type="button" class="modal-close" id="close-apikey-modal" aria-label="Close modal">✕</button>
-      </div>
-      <p style="font-size:0.84rem; color:var(--ink-muted); line-height:1.55; margin-bottom:14px;">
-        Live AI resume analysis with <strong>Google Search Grounding</strong> is enabled automatically. Optionally enter your own Google Gemini API key below to override the hosted proxy directly from your browser.
-      </p>
-
-      <label class="field-label" for="gemini-key-input">Custom Gemini API Key (Optional)</label>
-      <div style="display:flex; gap:8px;">
-        <input type="password" id="gemini-key-input" class="ws-input" placeholder="AIzaSy..." autocomplete="off" />
-        <button type="button" class="btn-secondary btn-small" id="toggle-key-vis" style="flex-shrink:0;">Show</button>
-      </div>
-
-      <label class="field-label" for="gemini-model-select">Model</label>
-      <select id="gemini-model-select" class="ws-select">
-        <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended · Search Grounding)</option>
-        <option value="gemini-2.0-flash">gemini-2.0-flash (Fast · Search Grounding)</option>
-      </select>
-
-      <div class="modal-actions">
-        <button type="button" class="btn-secondary btn-small" id="clear-apikey-btn" style="margin-right:auto; color:#DC2626;">Clear Key</button>
-        <button type="button" class="btn-secondary btn-small" id="cancel-apikey-btn">Cancel</button>
-        <button type="button" class="btn-primary btn-small" id="save-apikey-btn">Save &amp; Enable Live AI</button>
-      </div>
-    </div>
-  </div>
-
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
   <!-- =========================================================================
@@ -4919,8 +4842,6 @@
       'use strict';
 
       const DEFAULT_PROXY_URL = 'https://resume-matcher-api.usmanthemaster7.workers.dev';
-      const STORAGE_API_KEY = 'resume_matcher_gemini_key';
-      const STORAGE_MODEL = 'resume_matcher_gemini_model';
 
       const isCapacitorNative = Boolean(
         window.Capacitor &&
@@ -4933,122 +4854,6 @@
         document.documentElement.classList.add('app-mode');
       }
 
-      const DEMO_COMPANY = 'SadaPay';
-
-      const DEMO_CV = `BILAL AHMED
-Full-Stack Software Engineer | Islamabad, Pakistan | bilal.ahmed@devmail.pk | github.com/bilalahmed-dev
-
-SUMMARY
-Computer Science graduate from FAST-NUCES with 2+ years building web apps and backend services for startups.
-
-EXPERIENCE
-Software Engineer — PakTech Labs (Lahore / Remote) | Jun 2024 – Present
-- Built backend APIs for checkout and merchant onboarding workflows.
-- Worked with React, TypeScript, and PostgreSQL on the internal operations portal.
-- Helped improve database queries when dashboard pages felt slow.
-- Deployed services to AWS and fixed production bugs reported by QA.
-
-Junior Developer Intern — FinBridge Digital | Jan 2024 – May 2024
-- Created reusable UI components and wrote some unit tests for the client dashboard.
-- Participated in daily standups and collaborated with designers on mobile layouts.
-
-PROJECTS
-LedgerFlow — Peer-to-Peer Expense Split Web App
-- Built a full-stack app using Node.js, Express, MongoDB, and React with JWT login.
-
-EDUCATION
-BS Computer Science — FAST-NUCES Islamabad (CGPA 3.54 / 4.0)
-
-SKILLS
-JavaScript, TypeScript, Node.js, React, Express, PostgreSQL, MongoDB, Git, AWS EC2, Docker`;
-
-      const DEMO_JOB = `Software Engineer II (Full-Stack / Fintech) — SadaPay (Islamabad / Hybrid)
-
-About the Role:
-We are looking for a product-minded Software Engineer to scale high-throughput digital wallet APIs, real-time transaction feeds, and internal risk tooling serving 4M+ customers across Pakistan.
-
-What You'll Do:
-- Design and maintain resilient Node.js / TypeScript microservices with strict p95 latency and 99.95% uptime SLAs.
-- Build accessible React + TypeScript dashboards for compliance and customer operations teams.
-- Optimize PostgreSQL schemas, indexing strategies, and Redis caching layers for high-volume ledgers.
-- Write automated Jest/Cypress test suites and ship continuously through CI/CD pipelines on Kubernetes / AWS.
-- Monitor production health with OpenTelemetry, Grafana, and structured logging.
-
-Requirements:
-- 2+ years shipping production TypeScript, Node.js, React, and PostgreSQL systems.
-- Proven experience improving API latency, database performance, or system reliability with measurable metrics.
-- Familiarity with Redis, Kafka/event-driven queues, Docker, Kubernetes, and fintech security fundamentals (PCI-DSS / idempotency).`;
-
-      const DEMO_RESULT = {
-        atsScore: 69,
-        humanReplyScore: 64,
-        companyFairnessScore: 86,
-        companyCultureNotes: [
-          'Glassdoor & r/developersPak reviews highlight a structured, merit-driven engineering loop (take-home/live coding + system design) with minimal referral bias.',
-          'Candidates praise strong international engineering mentorship, transparent salary bands, and modern tooling compared to traditional local software houses.',
-          'Recurring caution: high-growth fintech sprints can feel intense during regulatory or payment-rail launches, so ownership and reliability metrics stand out heavily.'
-        ],
-        groundingSources: [
-          { title: 'Glassdoor · SadaPay Reviews', uri: 'https://www.glassdoor.com' },
-          { title: 'Reddit · r/developersPak', uri: 'https://www.reddit.com/r/developersPak' },
-          { title: 'Levels & Tech Benchmarks PK', uri: 'https://www.levels.fyi' }
-        ],
-        missingSkills: [
-          'Redis Caching',
-          'Kubernetes (K8s)',
-          'Idempotency / PCI-DSS',
-          'CI/CD Pipelines',
-          'Jest / Cypress',
-          'Kafka / Event Queues',
-          'Grafana / OpenTelemetry'
-        ],
-        lineByLineAudit: [
-          {
-            originalLine: '- Built backend APIs for checkout and merchant onboarding workflows.',
-            severity: 'high',
-            reason: 'Fintech ATS filters and hiring managers look for throughput, latency, uptime SLAs, and idempotent payment handling rather than generic "built APIs".',
-            suggestedRewrite: '- Architected idempotent Node.js/TypeScript checkout and merchant onboarding APIs handling 18k+ daily requests at 99.95% uptime and 48ms p95 latency.',
-            scoreBoost: 7
-          },
-          {
-            originalLine: '- Helped improve database queries when dashboard pages felt slow.',
-            severity: 'high',
-            reason: '"Helped" weakens ownership and lacks concrete PostgreSQL optimization terminology (composite indexes, EXPLAIN ANALYZE, Redis caching) required by the JD.',
-            suggestedRewrite: '- Re-indexed hot PostgreSQL ledger tables and added Redis caching, slashing operations dashboard query latency from 1.4s to 180ms (87% faster).',
-            scoreBoost: 6
-          },
-          {
-            originalLine: '- Deployed services to AWS and fixed production bugs reported by QA.',
-            severity: 'medium',
-            reason: 'Misses CI/CD automation, Docker containerization, and observability keywords (Grafana/structured logging) explicitly requested in the role.',
-            suggestedRewrite: '- Automated Dockerized AWS deployments via GitHub Actions CI/CD and added structured logging/Grafana alerts, cutting post-release regressions by 42%.',
-            scoreBoost: 5
-          },
-          {
-            originalLine: '- Worked with React, TypeScript, and PostgreSQL on the internal operations portal.',
-            severity: 'medium',
-            reason: 'Strong stack match, but passive wording ("worked with") hides business impact for compliance and operations users.',
-            suggestedRewrite: '- Engineered an accessible React & TypeScript operations portal backed by PostgreSQL, reducing manual merchant verification time by 35% for 25+ ops analysts.',
-            scoreBoost: 4
-          },
-          {
-            originalLine: '- Created reusable UI components and wrote some unit tests for the client dashboard.',
-            severity: 'low',
-            reason: '"Some unit tests" sounds casual; naming Jest/Cypress and coverage percentage improves both ATS match and engineering credibility.',
-            suggestedRewrite: '- Delivered a reusable React/TypeScript component library backed by Jest & Cypress test suites (84% coverage), accelerating sprint UI delivery by 30%.',
-            scoreBoost: 3
-          },
-          {
-            originalLine: 'Computer Science graduate from FAST-NUCES with 2+ years building web apps and backend services for startups.',
-            severity: 'low',
-            reason: 'Tailoring the summary to highlight high-reliability TypeScript/PostgreSQL systems immediately hooks recruiters in the first 5 seconds.',
-            suggestedRewrite: 'Full-Stack Software Engineer (FAST-NUCES CS) with 2+ years shipping high-reliability TypeScript, Node.js, React, and PostgreSQL systems focused on low-latency APIs and observability.',
-            scoreBoost: 3
-          }
-        ],
-        recruiterOutreach: `Hi [Hiring Manager Name] — I noticed SadaPay is scaling its Full-Stack Fintech engineering team in Islamabad to support 4M+ wallet users. Over the past 2 years I’ve shipped production Node.js/TypeScript APIs and PostgreSQL-backed React ops portals, cutting p95 query latency by 87% and maintaining 99.95% service uptime. I’d love to share how my reliability and payment-workflow background aligns with your roadmap—would you be open to a quick 10-minute chat this week?`
-      };
-
       const state = {
         currentView: 'landing',
         currentSlide: 0,
@@ -5056,9 +4861,6 @@ Requirements:
         slideLocked: false,
         billing: 'monthly',
         ribbonRunning: true,
-        demoMode: false,
-        apiKey: localStorage.getItem(STORAGE_API_KEY) || '',
-        model: localStorage.getItem(STORAGE_MODEL) || 'gemini-2.5-flash',
         cvLines: [],
         analysis: null,
         baseScores: { ats: 0, human: 0, fairness: 0 },
@@ -5104,22 +4906,12 @@ Requirements:
         campusPilotBtn: document.getElementById('campus-pilot-btn'),
 
         backHomeBtn: document.getElementById('back-home-btn'),
-        demoModeToggle: document.getElementById('demo-mode-toggle'),
-        engineModeBadge: document.getElementById('engine-mode-badge'),
-        engineModeLabel: document.getElementById('engine-mode-label'),
-        keyStatusDot: document.getElementById('key-status-dot'),
-        openApikeyBtn: document.getElementById('open-apikey-btn'),
-        emptyApikeyBtn: document.getElementById('empty-apikey-btn'),
+        workspaceClearBtn: document.getElementById('workspace-clear-btn'),
 
         guestAvatarBtn: document.getElementById('guest-avatar-btn'),
         guestPopover: document.getElementById('guest-popover'),
-        guestDemoToggle: document.getElementById('guest-demo-toggle'),
-        guestApikeyBtn: document.getElementById('guest-apikey-btn'),
-        guestKeyStatusDot: document.getElementById('guest-key-status-dot'),
-        guestModeLabel: document.getElementById('guest-mode-label'),
 
         // Mobile App Mode Shell Elements
-        mobModePill: document.getElementById('mob-mode-pill'),
         mobCvUploadBtn: document.getElementById('mob-cv-upload-btn'),
         mobCvFile: document.getElementById('mob-cv-file'),
         mobCvChip: document.getElementById('mob-cv-chip'),
@@ -5138,7 +4930,6 @@ Requirements:
         mobAnalyzeBtn: document.getElementById('mob-analyze-btn'),
         mobAnalyzeLabel: document.getElementById('mob-analyze-label'),
         mobRescanBtn: document.getElementById('mob-rescan-btn'),
-        mobQuickDemoBtn: document.getElementById('mob-quick-demo-btn'),
         mobScoresEmpty: document.getElementById('mob-scores-empty'),
         mobScoresLoading: document.getElementById('mob-scores-loading'),
         mobScanTitle: document.getElementById('mob-scan-title'),
@@ -5174,26 +4965,29 @@ Requirements:
         mobDotScores: document.getElementById('mob-dot-scores'),
         mobDotFix: document.getElementById('mob-dot-fix'),
 
+        // Desktop Editorial Workspace Elements
         cvDropzone: document.getElementById('cv-dropzone'),
+        cvUploadBtn: document.getElementById('cv-upload-btn'),
         cvFileInput: document.getElementById('cv-file-input'),
         cvFilePill: document.getElementById('cv-file-pill'),
         cvFileName: document.getElementById('cv-file-name'),
         cvFileClear: document.getElementById('cv-file-clear'),
         cvTextarea: document.getElementById('cv-textarea'),
         cvLineCount: document.getElementById('cv-line-count'),
+        cvWordCount: document.getElementById('cv-word-count'),
 
         companyInput: document.getElementById('company-input'),
-        jobTabPaste: document.getElementById('job-tab-paste'),
-        jobTabPdf: document.getElementById('job-tab-pdf'),
+        jobDropzone: document.getElementById('job-dropzone'),
+        jobUploadBtn: document.getElementById('job-upload-btn'),
         jobTextarea: document.getElementById('job-textarea'),
         jobWordCount: document.getElementById('job-word-count'),
-        jobDropzone: document.getElementById('job-dropzone'),
+        jobCharCount: document.getElementById('job-char-count'),
         jobFileInput: document.getElementById('job-file-input'),
         jobFilePill: document.getElementById('job-file-pill'),
         jobFileName: document.getElementById('job-file-name'),
         jobFileClear: document.getElementById('job-file-clear'),
         analyzeBtn: document.getElementById('analyze-btn'),
-        quickDemoRunBtn: document.getElementById('quick-demo-run-btn'),
+        desktopResultsAnchor: document.getElementById('desktop-results-anchor'),
 
         resultsEmpty: document.getElementById('results-empty'),
         resultsLoading: document.getElementById('results-loading'),
@@ -5235,45 +5029,66 @@ Requirements:
         outreachCharCount: document.getElementById('outreach-char-count'),
         copyOutreachBtn: document.getElementById('copy-outreach-btn'),
 
-        apikeyModal: document.getElementById('apikey-modal'),
-        closeApikeyModal: document.getElementById('close-apikey-modal'),
-        cancelApikeyBtn: document.getElementById('cancel-apikey-btn'),
-        saveApikeyBtn: document.getElementById('save-apikey-btn'),
-        clearApikeyBtn: document.getElementById('clear-apikey-btn'),
-        geminiKeyInput: document.getElementById('gemini-key-input'),
-        toggleKeyVis: document.getElementById('toggle-key-vis'),
-        geminiModelSelect: document.getElementById('gemini-model-select'),
-
         toastStack: document.getElementById('toast-stack')
       };
 
       function showToast(message, type = 'success', action = null) {
-        const toast = document.createElement('div');
-        toast.className = `toast ${type === 'error' ? 'error' : ''}`;
-        const dotColor = type === 'error' ? '#FCA5A5' : '#60A5FA';
-        toast.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${dotColor};flex-shrink:0;"></span><span style="flex:1;">${escapeHtml(message)}</span>`;
+        const isError = type === 'error';
+        const isCard = isError || Boolean(action);
 
+        // Replace any existing error card so notifications stay compact and never stack on mobile
+        if (isError) {
+          el.toastStack.querySelectorAll('.toast.error').forEach((n) => n.remove());
+        }
+
+        const toast = document.createElement('div');
+        toast.className = `toast ${isError ? 'error' : ''} ${isCard ? 'toast-card' : ''}`.trim();
+        toast.setAttribute('role', isError ? 'alert' : 'status');
+
+        const dotColor = isError ? '#DC2626' : '#60A5FA';
+        toast.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${dotColor};flex-shrink:0;"></span><span class="toast-msg">${escapeHtml(message)}</span>`;
+
+        let closed = false;
+        let autoTimer = null;
         const dismiss = () => {
-          toast.style.transition = 'opacity 0.28s ease, transform 0.28s ease';
+          if (closed) return;
+          closed = true;
+          if (autoTimer) clearTimeout(autoTimer);
+          toast.style.transition = 'opacity 0.24s ease, transform 0.24s ease';
           toast.style.opacity = '0';
           toast.style.transform = 'translateY(8px)';
-          setTimeout(() => toast.remove(), 300);
+          setTimeout(() => toast.remove(), 260);
         };
 
-        if (action && action.label && typeof action.onClick === 'function') {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = action.label;
-          btn.style.cssText = 'margin-left:8px;padding:5px 12px;border-radius:9999px;border:1px solid rgba(255,255,255,0.28);background:#FFFFFF;color:#0F172A;font-size:0.75rem;font-weight:700;cursor:pointer;flex-shrink:0;';
-          btn.addEventListener('click', () => {
-            dismiss();
-            action.onClick();
-          });
-          toast.appendChild(btn);
+        if (isCard) {
+          const actionsWrap = document.createElement('div');
+          actionsWrap.className = 'toast-actions';
+
+          if (action && action.label && typeof action.onClick === 'function') {
+            const retryBtn = document.createElement('button');
+            retryBtn.type = 'button';
+            retryBtn.className = 'toast-retry-btn';
+            retryBtn.textContent = action.label;
+            retryBtn.addEventListener('click', () => {
+              dismiss();
+              action.onClick();
+            });
+            actionsWrap.appendChild(retryBtn);
+          }
+
+          const closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.className = 'toast-close-btn';
+          closeBtn.setAttribute('aria-label', 'Dismiss message');
+          closeBtn.textContent = '×';
+          closeBtn.addEventListener('click', dismiss);
+          actionsWrap.appendChild(closeBtn);
+
+          toast.appendChild(actionsWrap);
         }
 
         el.toastStack.appendChild(toast);
-        setTimeout(dismiss, action ? 7500 : 3000);
+        autoTimer = setTimeout(dismiss, action ? 10000 : isError ? 6000 : 3000);
       }
 
       function escapeHtml(str) {
@@ -5973,10 +5788,13 @@ Requirements:
           if (fillEl) fillEl.style.transitionDuration = `${((exitAt - holdAt) / 1000).toFixed(2)}s`;
           el.tahoeProgressLine.classList.add('show');
           mountWorkspaceView();
+          // Reveal the underlying mobile app shell behind the opaque intro right before fade-out
+          document.documentElement.classList.remove('is-app-booting');
         }, holdAt));
 
         // Stage 5: Smooth fade-out revealing Matcher Workspace
         state.tahoeTimers.push(setTimeout(() => {
+          document.documentElement.classList.remove('is-app-booting');
           el.tahoeOverlay.classList.add('exiting');
         }, exitAt));
 
@@ -6359,17 +6177,27 @@ Requirements:
       }
 
       /* -----------------------------------------------------------------------
-         5. GEMINI REST API + GOOGLE SEARCH GROUNDING
+         5. HOSTED ANALYSIS ENGINE + LIVE WEB REVIEW SEARCH (WITH AUTO-RETRY)
          ----------------------------------------------------------------------- */
-      async function runGeminiAnalysis(cvText, jobText, companyName) {
-        const model = state.model || 'gemini-2.5-flash';
-        const usingPersonalKey = Boolean(state.apiKey);
-        const endpoint = usingPersonalKey
-          ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`
-          : `${DEFAULT_PROXY_URL}?model=${encodeURIComponent(model)}`;
+      const RETRYABLE_HTTP_STATUSES = new Set([429, 502, 503, 504]);
 
-        const systemPrompt = `You are an elite ATS Resume Intelligence & Hiring Culture Analyst.
-You have Google Search enabled. Use Google Search to look up recent Glassdoor, Reddit, and local tech forum reviews for the target company's hiring culture, interview process, and any reported favoritism, referral bias, or nepotism signals.
+      function makeFriendlyError(kind) {
+        const err = new Error(kind);
+        if (kind === 'busy') {
+          err.friendlyMessage = 'Our servers are busy right now. Please try again.';
+        } else if (kind === 'network') {
+          err.friendlyMessage = 'Connection issue. Please check your internet and try again.';
+        } else {
+          err.friendlyMessage = 'We couldn’t complete the scan right now. Please try again.';
+        }
+        return err;
+      }
+
+      async function runLiveAnalysis(cvText, jobText, companyName) {
+        const endpoint = `${DEFAULT_PROXY_URL}?model=${encodeURIComponent('gemini-2.5-flash')}`;
+
+        const systemPrompt = `You are an elite Resume Intelligence & Hiring Culture Analyst.
+You have live web search enabled. Look up recent Glassdoor, Reddit, and local tech forum reviews for the target company's hiring culture, interview process, and any reported favoritism, referral bias, or nepotism signals.
 
 Return ONLY a single raw, strictly valid JSON object (no markdown fences, no commentary before or after) matching this exact schema:
 {
@@ -6386,8 +6214,8 @@ Return ONLY a single raw, strictly valid JSON object (no markdown fences, no com
     {
       "originalLine": "EXACT verbatim single line copied from the user's CV",
       "severity": "high" | "medium" | "low",
-      "reason": "1-2 sentences explaining why this line hurts ATS or human odds for this specific job",
-      "suggestedRewrite": "Metrics-driven, ATS-aligned rewrite preserving honesty",
+      "reason": "1-2 sentences explaining why this line hurts automated screening or human recruiter odds for this specific job",
+      "suggestedRewrite": "Metrics-driven, role-aligned rewrite preserving honesty",
       "scoreBoost": number (integer 2 to 8)
     }
   ],
@@ -6409,47 +6237,72 @@ ${jobText}
 
 Search live web reviews for "${companyName || 'this company'}" hiring culture, interview process, and fairness/favoritism signals, then output ONLY the raw JSON object.`;
 
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-            tools: [{ google_search: {} }],
-            generationConfig: { temperature: 0.3 }
-          })
+        const requestBody = JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          tools: [{ google_search: {} }],
+          generationConfig: { temperature: 0.3 }
         });
 
-        const rawRespText = await res.text();
-        let payload = {};
-        try {
-          payload = rawRespText ? JSON.parse(rawRespText) : {};
-        } catch (_) {
-          payload = {};
+        for (let attempt = 0; attempt < 2; attempt++) {
+          let res;
+          try {
+            res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: requestBody
+            });
+          } catch (_) {
+            if (attempt === 0) {
+              await new Promise((r) => setTimeout(r, 1500));
+              continue;
+            }
+            throw makeFriendlyError('network');
+          }
+
+          if (!res.ok) {
+            if (RETRYABLE_HTTP_STATUSES.has(res.status)) {
+              if (attempt === 0) {
+                await new Promise((r) => setTimeout(r, 1500));
+                continue;
+              }
+              throw makeFriendlyError('busy');
+            }
+            throw makeFriendlyError('generic');
+          }
+
+          const rawRespText = await res.text();
+          let payload = {};
+          try {
+            payload = rawRespText ? JSON.parse(rawRespText) : {};
+          } catch (_) {
+            payload = {};
+          }
+
+          try {
+            const candidate = payload?.candidates?.[0];
+            const rawText = (candidate?.content?.parts || []).map((p) => p.text || '').join('\n').trim();
+            const parsed = safeParseAIJson(rawText);
+            const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+            const groundingSources = chunks
+              .filter((c) => c?.web?.uri)
+              .slice(0, 5)
+              .map((c) => ({
+                title: c.web.title || new URL(c.web.uri).hostname,
+                uri: c.web.uri
+              }));
+
+            return normalizeAnalysis(parsed, groundingSources);
+          } catch (_) {
+            if (attempt === 0) {
+              await new Promise((r) => setTimeout(r, 1500));
+              continue;
+            }
+            throw makeFriendlyError('generic');
+          }
         }
 
-        if (!res.ok) {
-          const errMsg = res.status === 429
-            ? 'Live AI rate limit reached (429)'
-            : (payload?.error?.message || `Live AI returned HTTP ${res.status}`);
-          const err = new Error(errMsg);
-          err.status = res.status;
-          throw err;
-        }
-
-        const candidate = payload?.candidates?.[0];
-        const rawText = (candidate?.content?.parts || []).map((p) => p.text || '').join('\n').trim();
-        const parsed = safeParseAIJson(rawText);
-        const chunks = candidate?.groundingMetadata?.groundingChunks || [];
-        const groundingSources = chunks
-          .filter((c) => c?.web?.uri)
-          .slice(0, 5)
-          .map((c) => ({
-            title: c.web.title || new URL(c.web.uri).hostname,
-            uri: c.web.uri
-          }));
-
-        return normalizeAnalysis(parsed, groundingSources);
+        throw makeFriendlyError('busy');
       }
 
       function escapeControlCharsInsideJsonStrings(jsonText) {
@@ -6567,7 +6420,7 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
         el.companyInput.value = companyName === 'Target Company' ? '' : companyName;
 
         if (!cvText) {
-          showToast('Please upload or paste your CV first (or enable Demo Mode).', 'error');
+          showToast('Please upload or paste your resume first.', 'error');
           if (isAppMode) {
             switchMobileTab('scan');
             el.mobCvText?.focus();
@@ -6587,9 +6440,6 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
           return;
         }
 
-        const hasLiveBackend = Boolean(state.apiKey || DEFAULT_PROXY_URL);
-        const useDemo = state.demoMode || !hasLiveBackend;
-
         el.analyzeBtn.disabled = true;
         if (el.mobAnalyzeBtn) {
           el.mobAnalyzeBtn.disabled = true;
@@ -6604,21 +6454,17 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
           el.mobScoresReady.classList.add('hidden-view');
           el.mobScoresLoading.classList.remove('hidden-view');
           switchMobileTab('scores');
+        } else {
+          el.desktopResultsAnchor?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
-        const stages = useDemo
-          ? [
-              'Parsing CV lines and ATS keyword density...',
-              `Checking Glassdoor & Reddit signals for ${companyName}...`,
-              'Generating line-by-line impact rewrites...'
-            ]
-          : [
-              'Sending CV & Job spec to Gemini AI...',
-              `Running live Google Search grounding for ${companyName}...`,
-              'Compiling fairness signals & Click-to-Fix rewrites...'
-            ];
+        const stages = [
+          'Comparing skills & requirements...',
+          'Evaluating company fairness...',
+          'Preparing line-by-line suggestions...'
+        ];
 
-        const headline = useDemo ? 'Running Demo Compatibility Scan...' : `Analyzing via ${state.model}...`;
+        const headline = 'Analyzing your resume...';
         el.scanHeadline.textContent = headline;
         el.scanStageLabel.textContent = stages[0];
         if (el.mobScanTitle) el.mobScanTitle.textContent = headline;
@@ -6629,37 +6475,31 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
           stageIdx = (stageIdx + 1) % stages.length;
           el.scanStageLabel.textContent = stages[stageIdx];
           if (el.mobScanStage) el.mobScanStage.textContent = stages[stageIdx];
-        }, 500);
+        }, 1200);
 
         try {
-          const result = useDemo
-            ? (await new Promise((r) => setTimeout(r, 1500)), buildDemoResultForCurrentCv(cvText, companyName))
-            : await runGeminiAnalysis(cvText, jobText, companyName);
-
+          const result = await runLiveAnalysis(cvText, jobText, companyName);
           clearInterval(stageTimer);
-          renderDashboard(cvText, companyName, result, useDemo);
+          renderDashboard(cvText, companyName, result);
         } catch (err) {
           clearInterval(stageTimer);
           console.error(err);
           el.resultsLoading.classList.add('hidden-view');
-          el.resultsEmpty.classList.remove('hidden-view');
+          if (state.analysis) {
+            el.resultsDashboard.classList.remove('hidden-view');
+          }
           if (isAppMode) {
             el.mobScoresLoading.classList.add('hidden-view');
-            el.mobScoresEmpty.classList.remove('hidden-view');
-          }
-          const isRateLimit = err?.status === 429 || /429|rate limit|quota/i.test(err?.message || '');
-          const toastText = isRateLimit
-            ? 'Live AI is busy right now (rate limit).'
-            : `Live AI unavailable (${err.message || 'network error'}).`;
-          showToast(toastText, 'error', {
-            label: 'Switch to Demo',
-            onClick: () => {
-              state.demoMode = true;
-              el.demoModeToggle.checked = true;
-              if (el.guestDemoToggle) el.guestDemoToggle.checked = true;
-              syncEngineStatusUI();
-              runAnalysis();
+            if (state.analysis) {
+              el.mobScoresReady.classList.remove('hidden-view');
+            } else {
+              el.mobScoresEmpty.classList.remove('hidden-view');
             }
+          }
+          const friendly = err?.friendlyMessage || 'Our servers are busy right now. Please try again.';
+          showToast(friendly, 'error', {
+            label: 'Retry',
+            onClick: () => runAnalysis()
           });
         } finally {
           el.analyzeBtn.disabled = false;
@@ -6670,33 +6510,7 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
         }
       }
 
-      function buildDemoResultForCurrentCv(cvText, companyName) {
-        const cloned = JSON.parse(JSON.stringify(DEMO_RESULT));
-        const normalizedCv = cvText.toLowerCase();
-        const matchesDemoLines = cloned.lineByLineAudit.some((item) =>
-          normalizedCv.includes(item.originalLine.slice(0, 28).toLowerCase())
-        );
-
-        if (!matchesDemoLines) {
-          const lines = cvText.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length > 26);
-          cloned.lineByLineAudit = lines.slice(0, 4).map((line, i) => ({
-            originalLine: line,
-            severity: i < 2 ? 'high' : i === 2 ? 'medium' : 'low',
-            reason: 'Adding measurable outcomes, scale metrics, and explicit role keywords significantly raises ATS & recruiter scores.',
-            suggestedRewrite: `${line.replace(/\.$/, '')} — driving measurable latency/throughput gains aligned with ${companyName}'s SLA standards.`,
-            scoreBoost: i < 2 ? 6 : 4
-          }));
-        }
-
-        if (companyName && companyName.toLowerCase() !== 'sadapay') {
-          cloned.companyCultureNotes[0] = `Demo Intel: Public engineering threads for ${companyName} suggest structured technical screening with strong emphasis on production ownership.`;
-          cloned.recruiterOutreach = cloned.recruiterOutreach.replace(/SadaPay/g, companyName);
-        }
-
-        return cloned;
-      }
-
-      function renderDashboard(cvText, companyName, result, isDemo) {
+      function renderDashboard(cvText, companyName, result) {
         state.analysis = result;
         state.cvLines = cvText.split(/\r?\n/);
         state.baseScores = {
@@ -6748,20 +6562,20 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
         updateGauge(el.ringHuman, el.scoreHuman, 0, result.humanReplyScore);
         updateGauge(el.ringFairness, el.scoreFairness, 0, result.companyFairnessScore, true);
 
-        el.intelCompanyName.textContent = `${companyName} — Culture & Fairness Intel`;
+        el.intelCompanyName.textContent = `${companyName} — Culture & Fairness`;
         const fScore = result.companyFairnessScore;
         if (fScore >= 75) {
-          el.intelFairnessBadge.textContent = `High fairness · ${isDemo ? 'Demo' : 'Live search'}`;
+          el.intelFairnessBadge.textContent = 'High fairness';
           el.intelFairnessBadge.style.background = 'rgba(5, 150, 105, 0.1)';
           el.intelFairnessBadge.style.color = '#059669';
           el.intelFairnessBadge.style.border = '1px solid rgba(5, 150, 105, 0.24)';
         } else if (fScore >= 50) {
-          el.intelFairnessBadge.textContent = `Mixed signals · ${isDemo ? 'Demo' : 'Live search'}`;
+          el.intelFairnessBadge.textContent = 'Mixed signals';
           el.intelFairnessBadge.style.background = 'rgba(217, 119, 6, 0.1)';
           el.intelFairnessBadge.style.color = '#B45309';
           el.intelFairnessBadge.style.border = '1px solid rgba(217, 119, 6, 0.24)';
         } else {
-          el.intelFairnessBadge.textContent = `Caution flagged · ${isDemo ? 'Demo' : 'Live search'}`;
+          el.intelFairnessBadge.textContent = 'Caution flagged';
           el.intelFairnessBadge.style.background = 'rgba(220, 38, 38, 0.08)';
           el.intelFairnessBadge.style.color = '#B91C1C';
           el.intelFairnessBadge.style.border = '1px solid rgba(220, 38, 38, 0.22)';
@@ -6804,7 +6618,7 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
         else resetInspector();
 
         // Mirror results into the Native Mobile App tabs
-        renderMobileResults(companyName, result, isDemo);
+        renderMobileResults(companyName, result);
       }
 
       function updateMobileGauge(ringEl, valEl, fromVal, toVal, preferEmerald = false) {
@@ -6819,7 +6633,7 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
         animateCounter(valEl, fromVal, clamped, 720);
       }
 
-      function renderMobileResults(companyName, result, isDemo) {
+      function renderMobileResults(companyName, result) {
         if (!el.mobScoresReady) return;
         el.mobScoresEmpty.classList.add('hidden-view');
         el.mobScoresLoading.classList.add('hidden-view');
@@ -6841,15 +6655,15 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
         el.mobIntelCompany.textContent = `${companyName} Culture`;
         const fScore = result.companyFairnessScore;
         if (fScore >= 75) {
-          el.mobIntelBadge.textContent = `High fairness · ${isDemo ? 'Demo' : 'Live'}`;
+          el.mobIntelBadge.textContent = 'High fairness';
           el.mobIntelBadge.style.background = 'rgba(5, 150, 105, 0.1)';
           el.mobIntelBadge.style.color = '#059669';
         } else if (fScore >= 50) {
-          el.mobIntelBadge.textContent = `Mixed · ${isDemo ? 'Demo' : 'Live'}`;
+          el.mobIntelBadge.textContent = 'Mixed signals';
           el.mobIntelBadge.style.background = 'rgba(217, 119, 6, 0.1)';
           el.mobIntelBadge.style.color = '#B45309';
         } else {
-          el.mobIntelBadge.textContent = `Caution · ${isDemo ? 'Demo' : 'Live'}`;
+          el.mobIntelBadge.textContent = 'Caution';
           el.mobIntelBadge.style.background = 'rgba(220, 38, 38, 0.08)';
           el.mobIntelBadge.style.color = '#B91C1C';
         }
@@ -6903,7 +6717,7 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
         let fixedCount = 0;
         entries.forEach(([, e]) => { if (e.applied) fixedCount++; });
 
-        el.mobLiveAtsPill.textContent = `ATS ${state.currentScores.ats}%`;
+        el.mobLiveAtsPill.textContent = `AI Chance ${state.currentScores.ats}%`;
         el.mobFixProgress.textContent = `${fixedCount} / ${entries.length} fixed`;
         el.mobDotFix.classList.toggle('show', fixedCount < entries.length);
 
@@ -7075,7 +6889,7 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
           ? 'Applied live to your CV'
           : `${sevLabels[entry.severity]} · Line ${idx + 1}`;
         el.inspSeverity.style.color = entry.applied ? '#059669' : sevColors[entry.severity];
-        el.inspBoost.textContent = entry.applied ? `✓ +${entry.scoreBoost}% applied` : `+${entry.scoreBoost}% ATS`;
+        el.inspBoost.textContent = entry.applied ? `✓ +${entry.scoreBoost}% applied` : `+${entry.scoreBoost}% Match`;
 
         el.inspOriginal.textContent = entry.originalCaptured;
         el.inspReason.textContent = entry.reason;
@@ -7086,7 +6900,7 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
           el.applyRewriteBtn.disabled = true;
           el.revertRewriteBtn.classList.remove('hidden-view');
         } else {
-          el.applyRewriteBtn.textContent = `Apply Rewrite (+${entry.scoreBoost}% ATS)`;
+          el.applyRewriteBtn.textContent = `Apply Rewrite (+${entry.scoreBoost}%)`;
           el.applyRewriteBtn.disabled = false;
           el.revertRewriteBtn.classList.add('hidden-view');
         }
@@ -7177,89 +6991,52 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
       }
 
       /* -----------------------------------------------------------------------
-         8. WORKSPACE CONTROLS, DEMO MODE & API KEY MODAL
+         8. WORKSPACE CONTROLS & MOBILE APP BINDINGS
          ----------------------------------------------------------------------- */
-      function syncEngineStatusUI() {
-        const hasPersonalKey = Boolean(state.apiKey);
-        const hasLive = hasPersonalKey || Boolean(DEFAULT_PROXY_URL);
-        el.keyStatusDot.classList.toggle('connected', hasLive);
-        if (el.guestKeyStatusDot) el.guestKeyStatusDot.classList.toggle('connected', hasLive);
-
-        if (!state.demoMode && hasLive) {
-          el.engineModeBadge.classList.add('live');
-          el.engineModeLabel.textContent = hasPersonalKey
-            ? `Custom key · ${state.model}`
-            : `Live AI · ${state.model}`;
-          if (el.guestModeLabel) {
-            el.guestModeLabel.textContent = hasPersonalKey ? 'Custom Gemini key' : 'Live AI';
-          }
-          if (el.mobModePill) {
-            el.mobModePill.textContent = 'Live AI';
-            el.mobModePill.classList.remove('demo');
-          }
-        } else {
-          el.engineModeBadge.classList.remove('live');
-          el.engineModeLabel.textContent = 'Demo mode';
-          if (el.guestModeLabel) el.guestModeLabel.textContent = 'Demo mode';
-          if (el.mobModePill) {
-            el.mobModePill.textContent = 'Demo mode';
-            el.mobModePill.classList.add('demo');
-          }
-        }
-      }
-
       function updateInputCounters() {
         const cvVal = isAppMode && el.mobCvText ? el.mobCvText.value : el.cvTextarea.value;
         const jobVal = isAppMode && el.mobJobText ? el.mobJobText.value : el.jobTextarea.value;
-        const lines = cvVal.trim() ? cvVal.trim().split(/\r?\n/).filter((l) => l.trim()).length : 0;
-        const words = jobVal.trim() ? jobVal.trim().split(/\s+/).length : 0;
-        el.cvLineCount.textContent = `${lines} lines`;
-        el.jobWordCount.textContent = `${words} words`;
-        if (el.mobCvLines) el.mobCvLines.textContent = `${lines} lines`;
-        if (el.mobJobWords) el.mobJobWords.textContent = `${words} words`;
-      }
-
-      function setDemoMode(enabled, notify = true) {
-        state.demoMode = enabled;
-        el.demoModeToggle.checked = enabled;
-        if (el.guestDemoToggle) el.guestDemoToggle.checked = enabled;
-        if (enabled) {
-          el.cvTextarea.value = DEMO_CV;
-          el.companyInput.value = DEMO_COMPANY;
-          el.jobTextarea.value = DEMO_JOB;
-          el.cvFilePill.classList.remove('show');
-          el.jobFilePill.classList.remove('show');
-          if (el.mobCvText) el.mobCvText.value = DEMO_CV;
-          if (el.mobCompanyInput) el.mobCompanyInput.value = DEMO_COMPANY;
-          if (el.mobJobText) el.mobJobText.value = DEMO_JOB;
-          el.mobCvChip?.classList.remove('show');
-          el.mobJobChip?.classList.remove('show');
-          updateInputCounters();
-          if (notify) showToast('Demo Mode loaded: Pakistani CS grad CV + SadaPay role.');
-        }
-        syncEngineStatusUI();
+        const cvLines = cvVal.trim() ? cvVal.trim().split(/\r?\n/).filter((l) => l.trim()).length : 0;
+        const cvWords = cvVal.trim() ? cvVal.trim().split(/\s+/).length : 0;
+        const jobWords = jobVal.trim() ? jobVal.trim().split(/\s+/).length : 0;
+        const jobChars = jobVal.trim().length;
+        if (el.cvLineCount) el.cvLineCount.textContent = `${cvLines} lines`;
+        if (el.cvWordCount) el.cvWordCount.textContent = `${cvWords} words`;
+        if (el.jobWordCount) el.jobWordCount.textContent = `${jobWords} words`;
+        if (el.jobCharCount) el.jobCharCount.textContent = `${jobChars} chars`;
+        if (el.mobCvLines) el.mobCvLines.textContent = `${cvLines} lines`;
+        if (el.mobJobWords) el.mobJobWords.textContent = `${jobWords} words`;
       }
 
       function initWorkspaceControls() {
-        // Default to Live AI mode whenever DEFAULT_PROXY_URL or a personal key is available
-        if (DEFAULT_PROXY_URL || state.apiKey) {
-          setDemoMode(false, false);
-        } else {
-          setDemoMode(true, false);
-        }
         updateInputCounters();
 
-        el.backHomeBtn.addEventListener('click', returnToLandingView);
-        el.demoModeToggle.addEventListener('change', (e) => setDemoMode(e.target.checked, true));
-        el.quickDemoRunBtn.addEventListener('click', () => {
-          setDemoMode(true, false);
-          runAnalysis();
+        el.backHomeBtn?.addEventListener('click', returnToLandingView);
+
+        el.workspaceClearBtn?.addEventListener('click', () => {
+          el.cvTextarea.value = '';
+          el.jobTextarea.value = '';
+          el.companyInput.value = '';
+          if (el.mobCvText) el.mobCvText.value = '';
+          if (el.mobJobText) el.mobJobText.value = '';
+          if (el.mobCompanyInput) el.mobCompanyInput.value = '';
+          clearCvFileBadges();
+          clearJobFileBadges();
+          state.analysis = null;
+          el.resultsDashboard.classList.add('hidden-view');
+          el.resultsLoading.classList.add('hidden-view');
+          updateInputCounters();
+          showToast('Workspace cleared.');
         });
 
         el.cvTextarea.addEventListener('input', updateInputCounters);
         el.jobTextarea.addEventListener('input', updateInputCounters);
 
+        el.cvUploadBtn?.addEventListener('click', () => el.cvFileInput?.click());
+        el.jobUploadBtn?.addEventListener('click', () => el.jobFileInput?.click());
+
         function bindDropzone(zone, input, handler) {
+          if (!zone || !input) return;
           input.addEventListener('change', (e) => {
             if (e.target.files?.[0]) handler(e.target.files[0]);
           });
@@ -7283,31 +7060,18 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
         bindDropzone(el.cvDropzone, el.cvFileInput, handleCvFile);
         bindDropzone(el.jobDropzone, el.jobFileInput, handleJobFile);
 
-        el.cvFileClear.addEventListener('click', () => {
-          el.cvFileInput.value = '';
-          el.cvFilePill.classList.remove('show');
+        el.cvFileClear?.addEventListener('click', () => {
+          clearCvFileBadges();
           el.cvTextarea.value = '';
+          if (el.mobCvText) el.mobCvText.value = '';
           updateInputCounters();
         });
 
-        el.jobFileClear.addEventListener('click', () => {
-          el.jobFileInput.value = '';
-          el.jobFilePill.classList.remove('show');
+        el.jobFileClear?.addEventListener('click', () => {
+          clearJobFileBadges();
           el.jobTextarea.value = '';
+          if (el.mobJobText) el.mobJobText.value = '';
           updateInputCounters();
-        });
-
-        document.querySelectorAll('[data-job-tab]').forEach((tabBtn) => {
-          tabBtn.addEventListener('click', () => {
-            const target = tabBtn.dataset.jobTab;
-            document.querySelectorAll('[data-job-tab]').forEach((b) => {
-              const active = b.dataset.jobTab === target;
-              b.classList.toggle('active', active);
-              b.setAttribute('aria-selected', String(active));
-            });
-            el.jobTabPaste.classList.toggle('hidden-view', target !== 'paste');
-            el.jobTabPdf.classList.toggle('hidden-view', target !== 'pdf');
-          });
         });
 
         document.querySelectorAll('[data-result-tab]').forEach((tabBtn) => {
@@ -7358,21 +7122,6 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
           setTimeout(() => { span.textContent = 'Copy Message'; }, 1800);
         });
 
-        function openApiModal() {
-          el.geminiKeyInput.value = state.apiKey;
-          el.geminiModelSelect.value = state.model;
-          el.geminiKeyInput.type = 'password';
-          el.toggleKeyVis.textContent = 'Show';
-          el.apikeyModal.classList.add('open');
-        }
-
-        function closeApiModal() {
-          el.apikeyModal.classList.remove('open');
-        }
-
-        el.openApikeyBtn.addEventListener('click', openApiModal);
-        el.emptyApikeyBtn.addEventListener('click', openApiModal);
-
         // App Mode Guest Profile Avatar Popover
         function setGuestPopover(open) {
           if (!el.guestPopover || !el.guestAvatarBtn) return;
@@ -7388,19 +7137,6 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
           });
         }
 
-        if (el.guestDemoToggle) {
-          el.guestDemoToggle.addEventListener('change', (e) => {
-            setDemoMode(e.target.checked, true);
-          });
-        }
-
-        if (el.guestApikeyBtn) {
-          el.guestApikeyBtn.addEventListener('click', () => {
-            setGuestPopover(false);
-            openApiModal();
-          });
-        }
-
         document.addEventListener('click', (e) => {
           if (el.guestPopover?.classList.contains('open') && !e.target.closest('#app-guest-menu')) {
             setGuestPopover(false);
@@ -7410,46 +7146,7 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             setGuestPopover(false);
-            closeApiModal();
           }
-        });
-        el.closeApikeyModal.addEventListener('click', closeApiModal);
-        el.cancelApikeyBtn.addEventListener('click', closeApiModal);
-        el.apikeyModal.addEventListener('click', (e) => {
-          if (e.target === el.apikeyModal) closeApiModal();
-        });
-
-        el.toggleKeyVis.addEventListener('click', () => {
-          const hidden = el.geminiKeyInput.type === 'password';
-          el.geminiKeyInput.type = hidden ? 'text' : 'password';
-          el.toggleKeyVis.textContent = hidden ? 'Hide' : 'Show';
-        });
-
-        el.saveApikeyBtn.addEventListener('click', () => {
-          const key = el.geminiKeyInput.value.trim();
-          const model = el.geminiModelSelect.value;
-          state.apiKey = key;
-          state.model = model;
-          localStorage.setItem(STORAGE_MODEL, model);
-          if (key) {
-            localStorage.setItem(STORAGE_API_KEY, key);
-            setDemoMode(false, false);
-            showToast(`Personal Gemini key saved (${model}). Direct API mode enabled.`);
-          } else {
-            localStorage.removeItem(STORAGE_API_KEY);
-            setDemoMode(false, false);
-            showToast(`Using hosted Live AI proxy (${model}).`);
-          }
-          syncEngineStatusUI();
-          closeApiModal();
-        });
-
-        el.clearApikeyBtn.addEventListener('click', () => {
-          state.apiKey = '';
-          localStorage.removeItem(STORAGE_API_KEY);
-          el.geminiKeyInput.value = '';
-          syncEngineStatusUI();
-          showToast('Personal key cleared — using hosted Live AI proxy.');
         });
 
         // Native Mobile App Shell Event Bindings
@@ -7465,8 +7162,7 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
           if (e.target.files?.[0]) handleCvFile(e.target.files[0]);
         });
         el.mobCvChipClear?.addEventListener('click', () => {
-          el.mobCvFile.value = '';
-          el.mobCvChip.classList.remove('show');
+          clearCvFileBadges();
           el.mobCvText.value = '';
           el.cvTextarea.value = '';
           updateInputCounters();
@@ -7477,8 +7173,7 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
           if (e.target.files?.[0]) handleJobFile(e.target.files[0]);
         });
         el.mobJobChipClear?.addEventListener('click', () => {
-          el.mobJobFile.value = '';
-          el.mobJobChip.classList.remove('show');
+          clearJobFileBadges();
           el.mobJobText.value = '';
           el.jobTextarea.value = '';
           updateInputCounters();
@@ -7498,10 +7193,6 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
 
         el.mobAnalyzeBtn?.addEventListener('click', runAnalysis);
         el.mobRescanBtn?.addEventListener('click', () => switchMobileTab('scan'));
-        el.mobQuickDemoBtn?.addEventListener('click', () => {
-          setDemoMode(true, false);
-          runAnalysis();
-        });
         el.mobGotoFixBtn?.addEventListener('click', () => switchMobileTab('fix'));
 
         el.mobApplyAllBtn?.addEventListener('click', () => {
