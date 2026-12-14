@@ -35,6 +35,13 @@
       margin: 0 !important;
       padding: 0 !important;
     }
+    html.is-app-booting #tahoe-overlay:not(.play-intro) .tahoe-emblem,
+    html.is-app-booting #tahoe-overlay:not(.play-intro) .tahoe-wordmark,
+    html.is-app-booting #tahoe-overlay:not(.play-intro) .tahoe-matcher-sub {
+      opacity: 0 !important;
+      animation-play-state: paused !important;
+      transition: none !important;
+    }
     html.is-app-booting #view-mobile-app,
     html.is-app-booting #view-landing,
     html.is-app-booting #view-workspace {
@@ -884,6 +891,10 @@
     }
     html.app-mode .tahoe-matcher-sub {
       font-size: 1.05rem;
+      letter-spacing: 0.48em;
+      padding-left: 0.48em;
+    }
+    html.app-mode .tahoe-matcher-sub.snap-in {
       letter-spacing: 0.32em;
       padding-left: 0.32em;
     }
@@ -2134,7 +2145,7 @@
     }
 
     /* =========================================================================
-       4. DYNAMIC APPLE MESH GRADIENT + SHARP VECTOR LIQUID-GLASS TRANSITION (~6.8s)
+       4. DYNAMIC APPLE MESH GRADIENT + GLASS LOGO -> "RESUME MATCHER" CHOREOGRAPHY
        ========================================================================= */
     #tahoe-overlay {
       position: fixed;
@@ -2146,7 +2157,7 @@
       overflow: hidden;
       background: #140E2E;
       opacity: 0;
-      transition: opacity 0.5s ease;
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     #tahoe-overlay.active {
@@ -2157,6 +2168,15 @@
     #tahoe-overlay.exiting {
       opacity: 0;
       pointer-events: none;
+    }
+
+    /* Keep intro elements paused in initial starting positions until .play-intro is added */
+    #tahoe-overlay:not(.play-intro) .tahoe-emblem,
+    #tahoe-overlay:not(.play-intro) .tahoe-wordmark,
+    #tahoe-overlay:not(.play-intro) .tahoe-matcher-sub,
+    #tahoe-overlay:not(.play-intro) .tahoe-progress-line {
+      animation-play-state: paused;
+      transition: none !important;
     }
 
     .tahoe-mesh {
@@ -2272,8 +2292,13 @@
       place-items: center;
       overflow: hidden;
       opacity: 0;
-      transform: scale(0.72);
-      transition: transform 0.55s var(--ease-out-expo), opacity 0.42s ease, filter 0.45s ease;
+      transform: translateY(48px) scale(0.9);
+      filter: blur(0px);
+      will-change: transform, opacity, filter;
+      transition:
+        transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.9s ease;
     }
 
     .tahoe-emblem::before {
@@ -2285,12 +2310,12 @@
       height: 220%;
       background: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.65) 50%, transparent 64%);
       transform: translateX(-35%);
-      transition: transform 0.75s var(--ease-out-expo);
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .tahoe-emblem.show {
       opacity: 1;
-      transform: scale(1);
+      transform: translateY(0) scale(1);
     }
 
     .tahoe-emblem.show::before {
@@ -2299,8 +2324,12 @@
 
     .tahoe-emblem.morph-out {
       opacity: 0;
-      transform: scale(1.16);
-      filter: blur(12px);
+      transform: translateY(-6px) scale(1.18);
+      filter: blur(14px);
+      transition:
+        transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.9s ease;
     }
 
     .tahoe-wordmark {
@@ -2308,13 +2337,19 @@
       flex-direction: column;
       align-items: center;
       opacity: 0;
-      transform: scale(0.98);
-      transition: opacity 0.35s ease, transform 0.6s var(--ease-out-expo);
+      transform: translateY(10px) scale(0.92);
+      filter: blur(10px);
+      will-change: transform, opacity, filter;
+      transition:
+        opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.95s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .tahoe-wordmark.visible {
       opacity: 1;
-      transform: scale(1);
+      transform: translateY(0) scale(1);
+      filter: blur(0px);
     }
 
     .calligraphy-svg {
@@ -2333,20 +2368,30 @@
       font-family: var(--font-sans);
       font-size: clamp(1.06rem, 2.5vw, 1.38rem);
       font-weight: 600;
-      letter-spacing: 0.35em;
-      padding-left: 0.35em;
+      letter-spacing: 0.52em;
+      padding-left: 0.52em;
       color: rgba(255, 255, 255, 0.92);
       -webkit-text-stroke: 0.6px rgba(30, 58, 138, 0.25);
       paint-order: stroke fill;
       margin-top: -2px;
       opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.5s var(--ease-out-expo), transform 0.5s var(--ease-out-expo);
+      transform: translateY(10px);
+      filter: blur(4px);
+      will-change: transform, opacity, letter-spacing, filter;
+      transition:
+        opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        letter-spacing 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+        padding-left 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.85s ease;
     }
 
     .tahoe-matcher-sub.snap-in {
       opacity: 1;
       transform: translateY(0);
+      letter-spacing: 0.35em;
+      padding-left: 0.35em;
+      filter: blur(0px);
     }
 
     .tahoe-progress-line {
@@ -3551,6 +3596,11 @@
 
       .tahoe-matcher-sub {
         font-size: clamp(0.88rem, 3.6vw, 1.12rem);
+        letter-spacing: 0.46em;
+        padding-left: 0.46em;
+      }
+
+      .tahoe-matcher-sub.snap-in {
         letter-spacing: 0.3em;
         padding-left: 0.3em;
       }
@@ -5742,29 +5792,42 @@
         const appStartup = isAppLaunch === true;
         clearTahoeTimers();
 
-        el.tahoeOverlay.classList.remove('exiting', 'active');
+        el.tahoeOverlay.classList.remove('exiting', 'play-intro');
         el.tahoeEmblem.classList.remove('show', 'morph-out');
         el.tahoeWordmark.classList.remove('visible');
         el.tahoeMatcherSub.classList.remove('snap-in');
         el.tahoeProgressLine.classList.remove('show');
+        const fillEl = el.tahoeProgressLine.querySelector('.tahoe-progress-fill');
+        if (fillEl) {
+          fillEl.style.transition = 'none';
+          fillEl.style.width = '0%';
+        }
         prepareCalligraphyStrokes();
 
         el.tahoeOverlay.classList.add('active');
         document.body.style.overflow = 'hidden';
 
-        const emblemDur = appStartup ? 600 : 800;
-        const writeDurSec = appStartup ? 1.9 : 2.4;
-        const matcherAt = appStartup ? 2420 : 3100;
-        const holdAt = appStartup ? 2900 : 3600;
-        const exitAt = appStartup ? 4300 : 6000;
-        const doneAt = exitAt + 500;
+        // Force initial resting layout before enabling transitions via .play-intro
+        void el.tahoeOverlay.offsetWidth;
+        el.tahoeOverlay.classList.add('play-intro');
+        void el.tahoeEmblem.offsetWidth;
 
-        // Stage 1: Custom geometric logo scales in with glass sheen
-        state.tahoeTimers.push(setTimeout(() => {
+        // App Mode exact ~3.65s choreography (Stage 1: 0-1.0s drag up, Stage 2: 1.0-1.35s hold,
+        // Stage 3: 1.35-2.35s slow morph, Stage 4: 2.35-3.05s reading hold, Stage 5: 3.05-3.65s 600ms exit)
+        const morphAt = appStartup ? 1350 : 1350;
+        const writeDurSec = appStartup ? 1.0 : 1.9;
+        const matcherAt = appStartup ? 1500 : 2850;
+        const holdAt = appStartup ? 2350 : 3450;
+        const exitAt = appStartup ? 3050 : 5450;
+        const exitFadeMs = 600;
+        const doneAt = exitAt + exitFadeMs + 40;
+
+        // Stage 1 (0.0s -> 1.0s): Frosted glass logo smoothly glides up 48px into center
+        requestAnimationFrame(() => {
           el.tahoeEmblem.classList.add('show');
-        }, 40));
+        });
 
-        // Stage 2: Logo dissolves & "Resume" writes smoothly left-to-right
+        // Stage 3 (1.35s -> 2.35s): Slow 1.0s morph from glass logo into "Resume MATCHER"
         state.tahoeTimers.push(setTimeout(() => {
           el.tahoeEmblem.classList.add('morph-out');
           el.tahoeWordmark.classList.add('visible');
@@ -5772,34 +5835,36 @@
           el.strokeMain.getBoundingClientRect();
           [el.strokeBase, el.strokeMain, el.strokeSpec].forEach((path, idx) => {
             const delay = idx === 2 ? '0.03s' : '0s';
-            path.style.transition = `stroke-dashoffset ${writeDurSec}s cubic-bezier(0.35, 0, 0.25, 1) ${delay}`;
+            path.style.transition = `stroke-dashoffset ${writeDurSec}s cubic-bezier(0.22, 1, 0.36, 1) ${delay}`;
             path.style.strokeDashoffset = '0';
           });
-        }, emblemDur));
+        }, morphAt));
 
-        // Stage 3: Crisp frost-white "MATCHER" smoothly fades & glides up (0.5s)
+        // Smooth letter-spacing & opacity reveal for "MATCHER" synced into the morph
         state.tahoeTimers.push(setTimeout(() => {
           el.tahoeMatcherSub.classList.add('snap-in');
         }, matcherAt));
 
-        // Stage 4: Hold completed lockup calmly over flowing mesh gradient
+        // Stage 4 (2.35s -> 3.05s): 700ms calm reading hold over drifting gradient
         state.tahoeTimers.push(setTimeout(() => {
-          const fillEl = el.tahoeProgressLine.querySelector('.tahoe-progress-fill');
-          if (fillEl) fillEl.style.transitionDuration = `${((exitAt - holdAt) / 1000).toFixed(2)}s`;
+          if (fillEl) {
+            fillEl.style.transition = `width ${((exitAt - holdAt) / 1000).toFixed(2)}s linear`;
+            void fillEl.offsetWidth;
+            fillEl.style.width = '';
+          }
           el.tahoeProgressLine.classList.add('show');
           mountWorkspaceView();
-          // Reveal the underlying mobile app shell behind the opaque intro right before fade-out
-          document.documentElement.classList.remove('is-app-booting');
         }, holdAt));
 
-        // Stage 5: Smooth fade-out revealing Matcher Workspace
+        // Stage 5 (3.05s -> 3.65s): Reveal Scan Match underneath, then fade overlay over 600ms
         state.tahoeTimers.push(setTimeout(() => {
           document.documentElement.classList.remove('is-app-booting');
+          void el.tahoeOverlay.offsetWidth;
           el.tahoeOverlay.classList.add('exiting');
         }, exitAt));
 
         state.tahoeTimers.push(setTimeout(() => {
-          el.tahoeOverlay.classList.remove('active', 'exiting');
+          el.tahoeOverlay.classList.remove('active', 'exiting', 'play-intro');
           document.body.style.overflow = '';
         }, doneAt));
       }
@@ -7238,14 +7303,30 @@ Search live web reviews for "${companyName || 'this company'}" hiring culture, i
       initWorkspaceControls();
 
       if (isAppMode) {
-        // Native APK or ?app=1: Skip landing completely, configure light status bar, play startup animation into Workspace
+        // Native APK or ?app=1: keep frame-0 gradient cover visible & intro paused until WebView settles
         initCapacitorStatusBar();
         state.ribbonRunning = false;
         document.body.classList.remove('landing-locked');
         el.viewLanding.classList.add('hidden-view');
         el.ribbonCanvas.classList.add('hidden-view');
         el.landingVeil.classList.add('hidden-view');
-        triggerTahoeTransition(true);
+        prepareCalligraphyStrokes();
+
+        const startAppIntroAfterSettle = () => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              setTimeout(() => {
+                triggerTahoeTransition(true);
+              }, 250);
+            });
+          });
+        };
+
+        if (document.readyState === 'complete') {
+          startAppIntroAfterSettle();
+        } else {
+          window.addEventListener('load', startAppIntroAfterSettle, { once: true });
+        }
       } else {
         // Web Version: Full 5-slide marketing landing page + flowing fiber-optic river
         initCobaltRibbonCanvas();
